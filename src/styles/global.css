@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@700;900&display=swap');
 @import "tailwindcss";
 
 /* Santri Pedia — Say Briefly (Refero) disesuaikan warna IG @santri_pedia.id:
@@ -28,6 +28,7 @@
 
 .font-display { font-family: var(--font-display); font-weight: 800; letter-spacing: .04em; line-height: 1; }
 .font-arab { font-family: var(--font-arab); }
+.font-arab-display { font-family: "Cairo", "Amiri", sans-serif; }
 
 /* Wash stabilo kuning di belakang satu kata headline */
 .hl {

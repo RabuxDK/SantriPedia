@@ -59,24 +59,16 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
     setIdx(Math.min(visible.length - 1, Math.round(el.scrollLeft / w)));
   };
 
-  const go = (dir: number) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>('[data-card]');
-    const w = card ? card.offsetWidth + 20 : 340;
-    const target = Math.max(0, Math.min(visible.length - 1, idx + dir));
-    setIdx(target);
-    el.scrollTo({ left: target * w, behavior: 'smooth' });
-  };
-
   const goTo = (i: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const card = el.querySelector<HTMLElement>('[data-card]');
-    const w = card ? card.offsetWidth + 20 : 340;
-    setIdx(i);
-    el.scrollTo({ left: i * w, behavior: 'smooth' });
+    const target = Math.max(0, Math.min(visible.length - 1, i));
+    setIdx(target);
+    const cards = el.querySelectorAll<HTMLElement>('[data-card]');
+    cards[target]?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
   };
+
+  const go = (dir: number) => goTo(idx + dir);
 
   return (
     <div>
@@ -113,7 +105,7 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
           <div
             ref={trackRef}
             onScroll={onScroll}
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x snap-proximity gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Geser untuk memilih kelas"
           >
             {visible.map((c) => (
@@ -129,19 +121,17 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
                 </div>
                 <div className="flex flex-1 flex-col px-2 pb-2 pt-3.5">
                   <h3 className="text-[18px] font-bold leading-snug">{c.title}</h3>
-                  <p className="mt-1 text-sm font-medium text-[#47617f]">Tutor Santri Pedia · {c.schedule}</p>
+                  <p className="mt-1 truncate text-[13px] font-medium text-[#47617f]">Tutor Santri Pedia · {c.schedule.replace(/\u2013[\d.]+/, '')}</p>
                   <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[13px] font-medium text-[#33475e]">
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.user}</span>Maks 30 Peserta</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.lessons}</span>{c.meetings}</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.award}</span>Sertifikat</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.file}</span>Modul Kelas (PDF)</span>
                   </div>
-                  <div className="mt-4 flex items-end justify-between gap-2 border-t border-[#042c60]/8 pt-3.5">
-                    <div>
-                      <p className={`${c.price.startsWith('Rp') ? 'text-[23px] font-extrabold leading-none tracking-tight' : 'text-[15px] font-extrabold leading-tight'}`}>{c.price}</p>
-                      <span className="mt-2 inline-block rounded-[8px] bg-[#d3f36b] px-2.5 py-1 text-[11.5px] font-bold text-[#2b3a12]">▥ {c.level}</span>
-                    </div>
-                    <a href={`/kelas/${c.slug}`} aria-label={`Detail ${c.title}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-base font-bold text-[#ffe95c] transition hover:bg-[#032244]">→</a>
+                  <div className="mt-4 flex items-center gap-2.5 border-t border-[#042c60]/8 pt-3.5">
+                    <p className={`${c.price.startsWith('Rp') ? 'text-[22px] font-extrabold leading-none tracking-tight' : 'text-[14.5px] font-extrabold leading-tight'}`}>{c.price}</p>
+                    <span className="rounded-[8px] bg-[#d3f36b] px-2.5 py-1 text-[11.5px] font-bold text-[#2b3a12]">▥ {c.level}</span>
+                    <a href={`/kelas/${c.slug}`} aria-label={`Detail ${c.title}`} className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-base font-bold text-[#ffe95c] transition hover:bg-[#032244]">→</a>
                   </div>
                 </div>
               </article>
