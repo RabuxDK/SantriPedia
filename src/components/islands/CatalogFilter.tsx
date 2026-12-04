@@ -64,7 +64,18 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
     if (!el) return;
     const card = el.querySelector<HTMLElement>('[data-card]');
     const w = card ? card.offsetWidth + 20 : 340;
-    el.scrollBy({ left: dir * w, behavior: 'smooth' });
+    const target = Math.max(0, Math.min(visible.length - 1, idx + dir));
+    setIdx(target);
+    el.scrollTo({ left: target * w, behavior: 'smooth' });
+  };
+
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('[data-card]');
+    const w = card ? card.offsetWidth + 20 : 340;
+    setIdx(i);
+    el.scrollTo({ left: i * w, behavior: 'smooth' });
   };
 
   return (
@@ -141,7 +152,7 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
               <button onClick={() => go(-1)} aria-label="Kelas sebelumnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#1cb0f6] hover:text-[#0b7ab8]">‹</button>
               <div className="flex items-center gap-1.5">
                 {visible.map((c, i) => (
-                  <span key={c.slug} className={`h-2 rounded-full transition-all duration-300 ${i === idx ? 'w-7 bg-[#1d4ed8]' : 'w-2 bg-[#042c60]/20'}`}></span>
+                  <button key={c.slug} onClick={() => goTo(i)} aria-label={`Ke kelas ${c.title}`} className={`h-2 rounded-full transition-all duration-300 ${i === idx ? 'w-7 bg-[#1d4ed8]' : 'w-2 bg-[#042c60]/20'}`}></button>
                 ))}
               </div>
               <button onClick={() => go(1)} aria-label="Kelas berikutnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#1cb0f6] hover:text-[#0b7ab8]">›</button>
