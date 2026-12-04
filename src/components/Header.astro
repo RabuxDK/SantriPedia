@@ -1,21 +1,65 @@
 ---
-import { site, navLinks, WA } from '../data/site';
+import { site, navLinks } from '../data/site';
+
+const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
 ---
 <header class="sticky top-3 z-50 px-3 sm:px-6">
-  <div class="mx-auto flex max-w-[1300px] items-center gap-3 rounded-full border border-[#042c60]/10 bg-white/80 py-2 pl-3 pr-2 shadow-[0_10px_35px_-15px_rgba(4,44,96,.35)] backdrop-blur-md sm:gap-5 sm:pl-4">
-    <a href="/" class="flex min-w-0 items-center gap-3">
-      <img src={site.logo} alt="Logo Santri Pedia" class="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" width="44" height="44" />
-      <span class="leading-tight">
-        <span class="block truncate text-[15px] font-bold tracking-tight sm:text-[17px]">Santri Pedia</span>
-        <span class="block text-[11px] font-medium leading-tight text-[#47617f]">Kelas Tata<br class="sm:hidden" /> Bahasa Arab</span>
-      </span>
-    </a>
-    <nav class="ml-auto hidden items-center gap-6 text-[15px] font-semibold md:flex" aria-label="Navigasi utama">
-      {navLinks.map((l) => <a href={l.href} class="transition hover:text-[#1cb0f6]">{l.label}</a>)}
+  <div class="relative mx-auto max-w-[1300px]">
+    <div class="flex items-center gap-2 rounded-full border border-[#042c60]/10 bg-white/80 py-2 pl-3 pr-2 shadow-[0_10px_35px_-15px_rgba(4,44,96,.35)] backdrop-blur-md sm:gap-3 sm:pl-4">
+      <a href="/" class="flex min-w-0 items-center gap-3">
+        <img src={site.logo} alt="Logo Santri Pedia" class="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" width="44" height="44" />
+        <span class="leading-tight">
+          <span class="block truncate text-[15px] font-bold tracking-tight sm:text-[17px]">Santri Pedia</span>
+          <span class="block text-[11px] font-medium leading-tight text-[#47617f]">Kelas Tata<br class="sm:hidden" /> Bahasa Arab</span>
+        </span>
+      </a>
+      <div class="ml-auto flex shrink-0 items-center gap-2">
+        <a href="/login" class="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border-2 border-[#042c60] px-4 text-[13px] font-bold text-[#042c60] transition hover:bg-[#042c60] hover:text-[#ffe95c] sm:px-5 sm:text-sm">Login</a>
+        <a href="/daftar" class="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full bg-[#042c60] px-4 text-[13px] font-bold text-[#ffe95c] transition hover:bg-[#032244] sm:px-5 sm:text-sm">Daftar</a>
+        <button id="burger-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="burger-menu" class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#042c60]/15 bg-white text-[#042c60] transition hover:border-[#1cb0f6]">
+          <svg id="burger-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-5 w-5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" /></svg>
+          <svg id="burger-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="hidden h-5 w-5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel burger menu -->
+    <nav id="burger-menu" aria-label="Menu utama" class="invisible absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-24px))] translate-y-1 rounded-[24px] border border-[#042c60]/10 bg-white p-3 opacity-0 shadow-[0_24px_50px_-20px_rgba(4,44,96,.45)] transition-all duration-200">
+      <ul class="space-y-1">
+        {menuLinks.map((l) => (
+          <li>
+            <a href={l.href} class="burger-link flex items-center justify-between rounded-[14px] px-4 py-3 text-[15px] font-bold text-[#042c60] transition hover:bg-[#edf5ff]">
+              {l.label}
+              <span class="text-[#1cb0f6]">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-2 border-t border-dashed border-[#042c60]/15 px-4 pb-2 pt-3">
+        <p class="text-[13px] font-medium leading-relaxed text-[#47617f]">Sudah punya akun peserta? Masuk lewat tombol <strong class="text-[#042c60]">Login</strong> di atas.</p>
+      </div>
     </nav>
-    <a href="/daftar" class="ml-auto inline-flex min-h-[42px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#042c60] px-4 text-[13px] font-bold text-[#ffe95c] transition hover:bg-[#032244] sm:px-5 sm:text-sm md:ml-0">Daftar Kelas</a>
   </div>
-  <nav class="mx-auto mt-2 flex max-w-[1300px] justify-center gap-5 rounded-full bg-white/70 py-2 text-sm font-semibold backdrop-blur-md md:hidden" aria-label="Navigasi seluler">
-    {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-  </nav>
 </header>
+
+<script>
+  const btn = document.getElementById('burger-btn');
+  const menu = document.getElementById('burger-menu');
+  const iconOpen = document.getElementById('burger-icon-open');
+  const iconClose = document.getElementById('burger-icon-close');
+  let open = false;
+  const setMenu = (v: boolean) => {
+    open = v;
+    btn?.setAttribute('aria-expanded', String(v));
+    btn?.setAttribute('aria-label', v ? 'Tutup menu' : 'Buka menu');
+    menu?.classList.toggle('invisible', !v);
+    menu?.classList.toggle('opacity-0', !v);
+    menu?.classList.toggle('translate-y-1', !v);
+    iconOpen?.classList.toggle('hidden', v);
+    iconClose?.classList.toggle('hidden', !v);
+  };
+  btn?.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!open); });
+  menu?.querySelectorAll('.burger-link').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', (e) => { if (open && menu && !menu.contains(e.target as Node)) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) setMenu(false); });
+</script>
