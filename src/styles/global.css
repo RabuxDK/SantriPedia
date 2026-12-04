@@ -107,3 +107,24 @@
   .draw-path { animation: none; stroke-dashoffset: 0; }
   .bar-fill { width: var(--w); }
 }
+
+/* ===== Reveal saat scroll (hanya aktif bila JS jalan; tanpa JS semua terlihat) ===== */
+html.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.22,.8,.3,1), transform .8s cubic-bezier(.22,.8,.3,1); }
+html.js .reveal-l { opacity: 0; transform: translateX(-32px); transition: opacity .8s cubic-bezier(.22,.8,.3,1), transform .8s cubic-bezier(.22,.8,.3,1); }
+html.js .reveal-r { opacity: 0; transform: translateX(32px); transition: opacity .8s cubic-bezier(.22,.8,.3,1), transform .8s cubic-bezier(.22,.8,.3,1); }
+html.js .reveal.in, html.js .reveal-l.in, html.js .reveal-r.in { opacity: 1; transform: none; }
+
+/* Progress bar yang tumbuh saat section-nya terlihat */
+html.js .grow-bar { width: 0 !important; transition: width 1.3s .25s cubic-bezier(.22,.8,.3,1); }
+html.js .in .grow-bar { width: var(--w) !important; }
+
+/* Pita teks berjalan (marquee) */
+.marquee-track { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal, html.js .reveal-l, html.js .reveal-r { opacity: 1; transform: none; transition: none; }
+  html.js .grow-bar { width: var(--w) !important; transition: none; }
+  .marquee-track { animation: none; }
+}

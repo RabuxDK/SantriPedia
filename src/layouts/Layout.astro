@@ -13,6 +13,7 @@ const ogImage = 'https://santripedia.rabux.id/images/logo.png';
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <script>document.documentElement.classList.add('js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="/favicon.png" />
   <meta name="generator" content={Astro.generator} />
@@ -32,5 +33,11 @@ const ogImage = 'https://santripedia.rabux.id/images/logo.png';
 </head>
 <body class="min-h-screen bg-[#f4f9ff] font-sans text-[#042c60] antialiased">
   <slot />
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal, .reveal-l, .reveal-r').forEach((el) => io.observe(el));
+  </script>
 </body>
 </html>
