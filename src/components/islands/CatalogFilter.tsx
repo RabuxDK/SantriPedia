@@ -123,25 +123,25 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
                 className="lift flex w-[82%] shrink-0 snap-start flex-col rounded-[22px] border border-[#042c60]/12 bg-white p-3 shadow-[0_14px_30px_-18px_rgba(4,44,96,.35)] sm:w-[320px]"
               >
                 <div className="relative overflow-hidden rounded-[16px]" style={{ background: c.pastel }}>
-                  <img src={c.image} alt={`Suasana ${c.title} Santri Pedia`} className="aspect-[16/10] w-full object-cover" loading="lazy" />
+                  <img src={c.image} alt={`Suasana ${c.title} Santri Pedia`} className="aspect-[16/8] w-full object-cover" loading="lazy" />
                   <span className="absolute left-3 top-3 rounded-full bg-[#042c60]/90 px-3 py-1 text-[11px] font-bold text-[#ffe95c]">{c.type}</span>
+                  <span className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold text-[#042c60] shadow-sm" style={{ background: c.pastel }}>{c.category}</span>
                 </div>
-                <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
-                  <h3 className="text-[19px] font-bold leading-snug">{c.title}</h3>
-                  <p className="mt-1.5 text-[15px] font-medium text-[#47617f]">Tutor Santri Pedia</p>
-                  <p className="text-[15px] font-medium text-[#47617f]">Pengantar: {c.category}</p>
-                  <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13.5px] font-medium text-[#33475e]">
-                    <span className="flex items-center gap-2 text-[#7a8ca3]"><span className="text-[#7a8ca3]">{Icon.user}</span><span className="text-[#33475e]">Maks 30 Peserta</span></span>
+                <div className="flex flex-1 flex-col px-2 pb-2 pt-3.5">
+                  <h3 className="text-[18px] font-bold leading-snug">{c.title}</h3>
+                  <p className="mt-1 text-sm font-medium text-[#47617f]">Tutor Santri Pedia · {c.schedule}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[13px] font-medium text-[#33475e]">
+                    <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.user}</span>Maks 30 Peserta</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.lessons}</span>{c.meetings}</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.award}</span>Sertifikat</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.file}</span>Modul Kelas (PDF)</span>
                   </div>
-                  <p className="mt-3 flex items-center gap-2 text-[13.5px] font-semibold text-[#47617f]"><span className="text-[#7a8ca3]">{Icon.clock}</span>{c.schedule}</p>
-                  <p className={`mt-4 ${c.price.startsWith('Rp') ? 'text-[26px] font-extrabold tracking-tight' : 'text-lg font-extrabold'}`}>{c.price}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="rounded-[10px] bg-[#d3f36b] px-3.5 py-2 text-[13px] font-bold text-[#2b3a12]">▥ {c.level}</span>
-                    <span className="rounded-[10px] px-3.5 py-2 text-[13px] font-bold text-[#042c60]" style={{ background: c.pastel }}>{c.category}</span>
-                    <a href={`/kelas/${c.slug}`} className="ml-auto text-[13.5px] font-bold text-[#0b7ab8] underline-offset-4 hover:underline">Detail Kelas →</a>
+                  <div className="mt-4 flex items-end justify-between gap-2 border-t border-[#042c60]/8 pt-3.5">
+                    <div>
+                      <p className={`${c.price.startsWith('Rp') ? 'text-[23px] font-extrabold leading-none tracking-tight' : 'text-[15px] font-extrabold leading-tight'}`}>{c.price}</p>
+                      <span className="mt-2 inline-block rounded-[8px] bg-[#d3f36b] px-2.5 py-1 text-[11.5px] font-bold text-[#2b3a12]">▥ {c.level}</span>
+                    </div>
+                    <a href={`/kelas/${c.slug}`} aria-label={`Detail ${c.title}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-base font-bold text-[#ffe95c] transition hover:bg-[#032244]">→</a>
                   </div>
                 </div>
               </article>
