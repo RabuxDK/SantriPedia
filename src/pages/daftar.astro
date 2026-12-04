@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import RegistrationForm from '../components/islands/RegistrationForm.tsx';
+import { kelas } from '../data/site';
+const options = kelas.map((k) => k.title);
+const slugs = kelas.map((k) => k.slug);
+---
+<Layout title="Daftar Kelas — Santri Pedia" description="Formulir pendaftaran kelas Santri Pedia. Isi data singkat, lalu lanjutkan pendaftaran lewat WhatsApp admin.">
+  <Header />
+  <main>
+    <section class="geo bg-[#edf5ff]">
+      <div class="mx-auto max-w-[760px] px-4 py-14 sm:px-6">
+        <h1 class="font-display text-center text-[40px] sm:text-[54px]">Daftar <span class="hl">Kelas</span></h1>
+        <p class="mx-auto mt-4 max-w-xl text-center text-lg leading-relaxed text-[#47617f]">Isi formulir singkat ini — pendaftaranmu diteruskan ke WhatsApp admin Santri Pedia untuk konfirmasi dan pembayaran.</p>
+        <div class="soft-card mt-10 rounded-[24px] border border-[#042c60]/10 bg-white p-7 sm:p-9">
+          <RegistrationForm client:load kelasOptions={options} kelasSlugs={slugs} />
+        </div>
+        <p class="mt-6 text-center text-sm font-medium text-[#47617f]">Kursus Mahir Bahasa Arab: Rp50.000 per kelas sampai 8 pertemuan · Maks 30 peserta per kelas</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

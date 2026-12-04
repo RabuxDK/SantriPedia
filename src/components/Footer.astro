@@ -1,0 +1,36 @@
+---
+import { site, WA, IG, WA_NUMBER } from '../data/site';
+---
+<footer class="geo bg-[#f4f9ff]">
+  <div class="mx-auto max-w-[1300px] px-4 pt-14 sm:px-6">
+    <div class="flex flex-col gap-8 border-t-2 border-dashed border-[#042c60]/25 pt-10 md:flex-row md:items-start md:justify-between">
+      <div class="max-w-sm">
+        <div class="flex items-center gap-3">
+          <img src={site.logo} alt="Logo Santri Pedia" class="h-12 w-12 rounded-full object-cover" width="48" height="48" />
+          <div class="leading-tight">
+            <p class="text-lg font-bold">Santri Pedia</p>
+            <p class="text-xs font-medium text-[#47617f]">Kelas Tata Bahasa Arab</p>
+          </div>
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-[#47617f]">Media Pembelajaran Pesantren — bimbel online Bahasa Arab untuk santri dan umum, dari Muhadatsah sampai Nahwu Shorof.</p>
+      </div>
+      <nav class="grid grid-cols-2 gap-x-14 gap-y-3 text-sm font-semibold" aria-label="Tautan footer">
+        <a href="/kelas">Semua Kelas</a>
+        <a href="/kelas/muhadatsah">Kelas Muhadatsah</a>
+        <a href="/kelas/nahwu-shorof">Kelas Nahwu Shorof</a>
+        <a href="/kelas/balaghah">Kelas Balaghah</a>
+        <a href="/kelas/debat-bahasa-arab">Debat Bahasa Arab</a>
+        <a href="/daftar">Daftar Kelas</a>
+      </nav>
+      <div class="text-sm">
+        <p class="font-bold">Hubungi Kami</p>
+        <p class="mt-3"><a href={WA} class="font-semibold text-[#0b7ab8]" target="_blank" rel="noopener">WhatsApp {WA_NUMBER}</a></p>
+        <p class="mt-2"><a href={IG} class="font-semibold text-[#0b7ab8]" target="_blank" rel="noopener">Instagram @santri_pedia.id</a></p>
+      </div>
+    </div>
+    <p class="mt-10 border-t-2 border-dashed border-[#042c60]/25 py-5 text-center text-[13px] font-medium text-[#47617f]">2026 © Santri Pedia. Kelas Tata Bahasa Arab.</p>
+  </div>
+  <div class="overflow-hidden" aria-hidden="true">
+    <p class="font-display whitespace-nowrap text-center text-[18.5vw] leading-[.78] text-[#042c60] translate-y-[16%] select-none">Santri Pedia</p>
+  </div>
+</footer>

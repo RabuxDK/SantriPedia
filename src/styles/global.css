@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+/* Santri Pedia — Say Briefly (Refero) disesuaikan warna IG @santri_pedia.id:
+   navy #042C60 = ink/CTA, kertas biru muda #F4F9FF, stabilo #FFE95C, biru #1CB0F6 sekunder. */
+@theme {
+  --font-sans: "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Inter", sans-serif;
+  --font-arab: "Amiri", serif;
+  --color-navy: #042c60;
+  --color-navydeep: #032244;
+  --color-paper: #f4f9ff;
+  --color-paper2: #edf5ff;
+  --color-hl: #ffe95c;
+  --color-spark: #1cb0f6;
+  --color-pastelblue: #ddf4ff;
+  --color-pastelyellow: #fff3b0;
+  --color-pastelmint: #dff7ec;
+  --color-muted: #47617f;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; font-family: var(--font-sans); overflow-x: clip; }
+  body { background: var(--color-paper); color: var(--color-navy); overflow-x: hidden; }
+  :focus-visible { outline: 3px solid #1cb0f6; outline-offset: 2px; }
+  section[id] { scroll-margin-top: 110px; }
+}
+
+.font-display { font-family: var(--font-display); font-weight: 800; letter-spacing: .04em; line-height: 1; }
+.font-arab { font-family: var(--font-arab); }
+
+/* Wash stabilo kuning di belakang satu kata headline */
+.hl {
+  display: inline-block;
+  background: var(--color-hl);
+  padding: 0 .12em;
+  border-radius: .08em;
+  transform: rotate(-1.2deg);
+}
+.hl-price {
+  background: linear-gradient(transparent 55%, var(--color-hl) 55%, var(--color-hl) 92%, transparent 92%);
+  padding: 0 .1em;
+  font-weight: 700;
+}
+
+/* Pola geometris Islami sangat tipis di atas kertas */
+.geo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23042c60' stroke-opacity='0.055'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Cpath d='M36 0v12M36 60v12M0 36h12M60 36h12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.soft-card { box-shadow: 0 18px 40px -18px rgba(4,44,96,.25); }
+.lift { transition: transform .35s cubic-bezier(.22,.8,.3,1), box-shadow .35s; }
+.lift:hover { transform: translateY(-5px); }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fade-up .8s cubic-bezier(.22,.8,.3,1) both; }
+.fade-up-2 { animation: fade-up .8s .15s cubic-bezier(.22,.8,.3,1) both; }
+
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.faq-panel { animation: faq-in .35s cubic-bezier(.22,.8,.3,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lift, .fade-up, .fade-up-2, .faq-panel { transition: none; animation: none; }
+}

@@ -1,0 +1,260 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CatalogFilter from '../components/islands/CatalogFilter.tsx';
+import FaqAccordion from '../components/islands/FaqAccordion.tsx';
+import { getHero, getSteps, getFormats, getKelas, getFeatures, getJadwal, getTestimonials, getFaq } from '../data/content';
+import { WA, facilities, platforms } from '../data/site';
+
+const hero = await getHero();
+const steps = await getSteps();
+const formats = await getFormats();
+const kelasData = await getKelas();
+const features = await getFeatures();
+const jadwalData = await getJadwal();
+const testimonials = await getTestimonials();
+const faqData = await getFaq();
+const catalogClasses = kelasData.map(({ slug, title, category, categories, level, arabic, meetings, schedule, price, type, pastel, desc }) => ({ slug, title, category, categories, level, arabic, meetings, schedule, price, type, pastel, desc }));
+---
+<Layout>
+  <Header />
+  <main>
+    <!-- HERO terpusat ala Say Briefly -->
+    <section class="geo bg-[#edf5ff]">
+      <div class="mx-auto max-w-[1300px] px-4 pb-16 pt-12 text-center sm:px-6 lg:pt-16">
+        <p class="fade-up inline-flex items-center gap-2 rounded-full border border-[#042c60]/15 bg-white px-4 py-2 text-[13px] font-bold">
+          <span class="h-2 w-2 rounded-full bg-[#1cb0f6]"></span>{hero.badge}
+        </p>
+        <h1 class="font-display fade-up mx-auto mt-6 max-w-4xl text-[42px] sm:text-[66px] lg:text-[76px]">
+          Mahir <span class="hl">Bahasa Arab</span>,<br />dari Nol sampai Bisa Baca Kitab.
+        </h1>
+        <p class="fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#47617f]">{hero.subheadline}</p>
+        <div class="fade-up-2 mt-8">
+          <a href="/kelas" class="inline-flex min-h-[56px] items-center rounded-full bg-[#042c60] px-9 text-base font-bold text-[#ffe95c] shadow-[0_14px_30px_-12px_rgba(4,44,96,.55)] transition hover:bg-[#032244]">Lihat Kelas</a>
+          <p class="mt-4 text-sm font-semibold text-[#47617f]">{hero.microcopy}</p>
+        </div>
+
+        <!-- Mockup dashboard peserta 2 panel -->
+        <div class="fade-up-2 soft-card mx-auto mt-12 max-w-4xl overflow-hidden rounded-[24px] border border-[#042c60]/10 bg-white text-left">
+          <div class="flex items-center gap-2 border-b border-[#042c60]/10 bg-[#f4f9ff] px-5 py-3">
+            <span class="h-3 w-3 rounded-full bg-[#ffe95c]"></span>
+            <span class="h-3 w-3 rounded-full bg-[#1cb0f6]"></span>
+            <span class="h-3 w-3 rounded-full bg-[#042c60]/25"></span>
+            <span class="ml-3 text-xs font-bold text-[#47617f]">Dashboard Peserta — Santri Pedia</span>
+          </div>
+          <div class="grid sm:grid-cols-[240px_1fr]">
+            <aside class="border-b border-[#042c60]/10 bg-[#f4f9ff] p-5 sm:border-b-0 sm:border-r">
+              <p class="text-xs font-bold uppercase tracking-wider text-[#0b7ab8]">Kelas Saya</p>
+              <ul class="mt-3 space-y-2 text-sm font-semibold">
+                <li class="rounded-[10px] bg-[#ddf4ff] px-3 py-2">Nahwu Shorof</li>
+                <li class="rounded-[10px] px-3 py-2">Muhadatsah</li>
+                <li class="rounded-[10px] px-3 py-2">Balaghah</li>
+              </ul>
+              <p class="mt-5 text-xs font-bold uppercase tracking-wider text-[#0b7ab8]">Fasilitas</p>
+              <ul class="mt-3 space-y-1.5 text-[13px] font-medium text-[#47617f]">
+                {facilities.map((f) => <li>✓ {f}</li>)}
+              </ul>
+            </aside>
+            <div class="p-5">
+              <div class="relative flex aspect-video items-center justify-center rounded-[16px] bg-[#042c60]">
+                <span class="font-arab text-4xl text-white/90" lang="ar" dir="rtl">النحو في سبعة أيام</span>
+                <span class="absolute flex h-14 w-14 items-center justify-center rounded-full bg-[#ffe95c] text-xl text-[#042c60]">▶</span>
+                <span class="absolute bottom-3 left-4 text-xs font-bold text-white/80">Rekaman — Nahwu Dasar, Pertemuan 1</span>
+              </div>
+              <div class="mt-5 space-y-3">
+                <div>
+                  <div class="flex justify-between text-[13px] font-bold"><span>Nahwu Shorof</span><span>6 dari 8 pertemuan</span></div>
+                  <div class="mt-1.5 h-2.5 rounded-full bg-[#edf5ff]"><div class="h-2.5 w-3/4 rounded-full bg-[#1cb0f6]"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[13px] font-bold"><span>Muhadatsah</span><span>4 dari 8 pertemuan</span></div>
+                  <div class="mt-1.5 h-2.5 rounded-full bg-[#edf5ff]"><div class="h-2.5 w-1/2 rounded-full bg-[#1cb0f6]"></div></div>
+                </div>
+              </div>
+              <div class="mt-5 flex flex-wrap gap-2 text-[13px] font-bold">
+                <span class="rounded-full bg-[#fff3b0] px-3 py-1.5">Modul PDF Tersimpan</span>
+                <span class="rounded-full bg-[#dff7ec] px-3 py-1.5">E-Sertifikat Siap Unduh</span>
+                <span class="rounded-full bg-[#ddf4ff] px-3 py-1.5">Kuis: Selesai</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pita transisi: 2 format belajar -->
+    <section class="bg-[#ddf4ff]">
+      <div class="mx-auto max-w-[1300px] px-4 py-14 sm:px-6">
+        <p class="text-center"><span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-bold"><span class="h-2 w-2 rounded-full bg-[#1cb0f6]"></span>Dua cara belajar di Santri Pedia</span></p>
+        <div class="mt-8 grid gap-6 md:grid-cols-2">
+          {formats.map((f) => (
+            <article class="rounded-[24px] border-2 border-[#ffe95c] bg-[#042c60] p-7 text-white">
+              <h2 class="text-2xl font-bold">{f.title}</h2>
+              <p class="mt-3 leading-relaxed text-white/85">{f.text}</p>
+              <div class="mt-5 rounded-[16px] bg-white/10 p-4">
+                <ul class="space-y-2 text-sm font-semibold">
+                  {f.points.map((p) => <li>✓ {p}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 langkah -->
+    <section id="cara-daftar" class="geo bg-[#f4f9ff]">
+      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
+        <h2 class="font-display text-center text-[40px] sm:text-[54px]">Pilih kelas. Bayar.<br />
+          <span class="relative inline-block">Langsung belajar.
+            <svg class="absolute -bottom-3 left-0 w-full" height="12" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 80 2, 220 2, 297 8" fill="none" stroke="#042c60" stroke-width="4" stroke-linecap="round"/></svg>
+          </span>
+        </h2>
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <article class={`soft-card rounded-[24px] border border-[#042c60]/10 p-7 ${i === 0 ? 'bg-[#fff3b0]' : 'bg-white'}`}>
+              <p class="font-display text-4xl text-[#1cb0f6]">0{i + 1}</p>
+              <h3 class="mt-4 text-xl font-bold">{s.title}</h3>
+              <p class="mt-2 leading-relaxed text-[#47617f]">{s.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Katalog -->
+    <section id="kelas" class="bg-white">
+      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
+        <h2 class="font-display text-center text-[40px] sm:text-[54px]">Kelas <span class="hl">Santri Pedia</span></h2>
+        <p class="mx-auto mt-4 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Empat kelas yang berjalan di Santri Pedia. Saring berdasarkan bidang atau formatnya.</p>
+        <div class="mt-10">
+          <CatalogFilter client:visible classes={catalogClasses} />
+        </div>
+      </div>
+    </section>
+
+    <!-- Fitur selang-seling -->
+    <section class="geo bg-[#f4f9ff]">
+      <div class="mx-auto max-w-[1300px] space-y-20 px-4 py-16 sm:px-6 lg:py-24">
+        {features.map((f, i) => (
+          <div class={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+            <div>
+              <h2 class="font-display text-[38px] sm:text-[48px]">{f.title}</h2>
+              <p class="mt-4 max-w-lg text-lg leading-relaxed text-[#47617f]">{f.text}</p>
+            </div>
+            <div class="soft-card rounded-[24px] border border-[#042c60]/10 bg-white p-6">
+              {f.mock === 'rekaman' && (
+                <div class="space-y-3">
+                  {['Nahwu Dasar — Sesi 1.mp4', 'Shorof Bab 1 — Rekaman Zoom', 'Muhadatsah — Praktik Dialog'].map((v) => (
+                    <div class="flex items-center gap-3 rounded-[14px] bg-[#edf5ff] px-4 py-3">
+                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-sm text-[#ffe95c]">▶</span>
+                      <span class="text-sm font-bold">{v}</span>
+                      <span class="ml-auto text-xs font-bold text-[#0b7ab8]">Tersimpan ✓</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {f.mock === 'modul' && (
+                <div class="space-y-3">
+                  {['Modul Nahwu — Bab Kalam (PDF)', 'Modul Shorof — Tabel Tashrif (PDF)', 'Rekap Belajar — Pekan Ini (PDF)'].map((v) => (
+                    <div class="flex items-center gap-3 rounded-[14px] bg-[#fff3b0]/70 px-4 py-3">
+                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#ffe95c] text-sm font-bold">PDF</span>
+                      <span class="text-sm font-bold">{v}</span>
+                      <span class="ml-auto text-xs font-bold text-[#0b7ab8]">Unduh</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {f.mock === 'progres' && (
+                <div class="space-y-4">
+                  {[['Kurikulum Nahwu Shorof', '75%'], ['Latihan & Kuis', '60%'], ['Praktik Muhadatsah', '50%']].map(([label, pct]) => (
+                    <div>
+                      <div class="flex justify-between text-sm font-bold"><span>{label}</span><span>{pct}</span></div>
+                      <div class="mt-1.5 h-3 rounded-full bg-[#edf5ff]"><div class="h-3 rounded-full bg-[#1cb0f6]" style={`width:${pct}`}></div></div>
+                    </div>
+                  ))}
+                  <p class="rounded-[14px] bg-[#dff7ec] px-4 py-3 text-sm font-bold">Target pekan ini: selesaikan Bab I'rab ✓</p>
+                </div>
+              )}
+              {f.mock === 'sertifikat' && (
+                <div class="rounded-[16px] border-2 border-dashed border-[#042c60]/25 bg-[#f4f9ff] p-6 text-center">
+                  <p class="font-arab text-3xl" lang="ar" dir="rtl">شهادة</p>
+                  <p class="mt-2 text-lg font-bold">E-Sertifikat Kelas</p>
+                  <p class="mt-1 text-sm text-[#47617f]">Atas nama peserta · Siap diunduh dari dashboard</p>
+                  <span class="mt-4 inline-block rounded-full bg-[#042c60] px-4 py-2 text-xs font-bold text-[#ffe95c]">Sertifikat Terverifikasi</span>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section gelap tunggal: platform -->
+    <section class="bg-[#042c60] text-white">
+      <div class="mx-auto max-w-[1300px] px-4 py-16 text-center sm:px-6">
+        <h2 class="font-display text-[38px] sm:text-[48px]">Semua kelasmu,<br />satu akun.</h2>
+        <p class="mx-auto mt-4 max-w-xl leading-relaxed text-white/80">Live, rekaman, modul, sampai sertifikat tersimpan rapi dalam satu dashboard peserta.</p>
+        <p class="mt-10 text-sm font-bold uppercase tracking-[.18em] text-white/60">Belajar lewat</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          {platforms.map((p) => <span class="rounded-full border border-white/40 px-5 py-2.5 text-sm font-bold">{p}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Jadwal -->
+    <section id="jadwal" class="geo bg-[#f4f9ff]">
+      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
+        <h2 class="font-display text-center text-[40px] sm:text-[54px]">Ambil <span class="hl">jadwalmu</span></h2>
+        <p class="mx-auto mt-4 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Kelas live berjalan malam hari, 19.30–20.30 WIB — selesai belajar, tidak mengganggu aktivitas siangmu.</p>
+        <div class="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
+          {jadwalData.map((j) => (
+            <article class="soft-card rounded-[24px] border border-[#042c60]/10 bg-white p-7 text-center">
+              <p class="text-sm font-bold uppercase tracking-wider text-[#0b7ab8]">{j.kelas}</p>
+              <p class="font-display mt-3 text-3xl">{j.hari}</p>
+              <p class="mt-2 text-lg font-semibold text-[#47617f]">Pukul {j.jam} · via Zoom</p>
+              <a href={`/kelas/${j.slug}`} class="mt-6 inline-flex min-h-[48px] items-center rounded-full bg-[#042c60] px-7 text-sm font-bold text-[#ffe95c]">Daftar Batch Ini</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimoni -->
+    <section class="bg-white">
+      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
+        <h2 class="font-display text-center text-[40px] sm:text-[54px]">Kata peserta</h2>
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {testimonials.map((t) => (
+            <figure class="lift rounded-[20px] border border-[#042c60]/10 p-6" style={`background:${t.pastel}`}>
+              <blockquote class="leading-relaxed">“{t.text}”</blockquote>
+              <figcaption class="mt-4 text-sm font-bold">{t.name}<span class="block font-medium text-[#47617f]">{t.city}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="geo bg-[#f4f9ff]">
+      <div class="mx-auto max-w-[900px] px-4 py-16 sm:px-6 lg:py-20">
+        <h2 class="font-display text-[40px] sm:text-[54px]">Questions</h2>
+        <div class="mt-8">
+          <FaqAccordion client:visible items={faqData} />
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA akhir -->
+    <section class="bg-[#f4f9ff] px-4 pb-20 sm:px-6">
+      <div class="relative mx-auto max-w-[1300px] overflow-hidden rounded-[32px] bg-[#ddf4ff] px-6 py-16 text-center">
+        <p class="font-arab absolute -top-4 right-8 text-[120px] leading-none text-[#042c60]/10" lang="ar" dir="rtl" aria-hidden="true">العربية</p>
+        <h2 class="font-display relative text-[38px] sm:text-[52px]">Perjalanan Bahasa Arabmu,<br />dimulai malam ini.</h2>
+        <p class="relative mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[#47617f]">Pilih kelasnya, daftar lewat WhatsApp, dan ikut sesi live pertamamu pekan ini.</p>
+        <a href={WA} target="_blank" rel="noopener" class="relative mt-8 inline-flex min-h-[56px] items-center rounded-full bg-[#042c60] px-9 text-base font-bold text-[#ffe95c] transition hover:bg-[#032244]">Daftar Sekarang</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout title="Halaman Tidak Ditemukan — Santri Pedia">
+  <Header />
+  <main class="geo bg-[#edf5ff]">
+    <div class="mx-auto max-w-[760px] px-4 py-24 text-center sm:px-6">
+      <p class="font-arab text-6xl" lang="ar" dir="rtl">٤٠٤</p>
+      <h1 class="font-display mt-5 text-[40px] sm:text-[54px]">Halaman tidak <span class="hl">ketemu</span></h1>
+      <p class="mx-auto mt-4 max-w-md text-lg leading-relaxed text-[#47617f]">Alamat yang kamu buka tidak tersedia. Yuk kembali ke daftar kelas.</p>
+      <a href="/kelas" class="mt-8 inline-flex min-h-[52px] items-center rounded-full bg-[#042c60] px-8 text-base font-bold text-[#ffe95c]">Lihat Kelas</a>
+    </div>
+  </main>
+  <Footer />
+</Layout>

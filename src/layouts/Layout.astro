@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+interface Props { title?: string; description?: string; }
+const {
+  title = 'Santri Pedia — Kelas Tata Bahasa Arab Online',
+  description = 'Santri Pedia: bimbel online Bahasa Arab. Kursus Mahir Bahasa Arab Rp50.000 sampai 8 pertemuan via Zoom — Muhadatsah, Nahwu Shorof, Balaghah, dan Debat Bahasa Arab. Rekaman, modul, dan e-sertifikat.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, 'https://santripedia.rabux.id').href;
+const ogImage = 'https://santripedia.rabux.id/images/logo.png';
+---
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.png" />
+  <meta name="generator" content={Astro.generator} />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:site_name" content={site.name} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+</head>
+<body class="min-h-screen bg-[#f4f9ff] font-sans text-[#042c60] antialiased">
+  <slot />
+</body>
+</html>
