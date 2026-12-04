@@ -38,7 +38,8 @@ const Icon = {
 
 export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) {
   const [active, setActive] = useState('Semua');
-  const [idx, setIdx] = useState(0);
+  const [stops, setStops] = useState<number[]>([0]);
+  const [stopIdx, setStopIdx] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const visible = classes.filter((c) => {
     if (active === 'Semua') return true;
@@ -46,29 +47,45 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
     return c.categories.includes(active);
   });
 
-  useEffect(() => {
-    setIdx(0);
-    trackRef.current?.scrollTo({ left: 0 });
-  }, [active]);
-
-  const onScroll = () => {
+  const computeStops = () => {
     const el = trackRef.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>('[data-card]');
     const w = card ? card.offsetWidth + 20 : 340;
-    setIdx(Math.min(visible.length - 1, Math.round(el.scrollLeft / w)));
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    const raw = visible.map((_, i) => Math.min(i * w, max));
+    const uniq = [...new Set(raw)];
+    setStops(uniq.length ? uniq : [0]);
+    const nearest = uniq.reduce((best, v, i) => (Math.abs(v - el.scrollLeft) < Math.abs(uniq[best] - el.scrollLeft) ? i : best), 0);
+    setStopIdx(nearest);
+  };
+
+  useEffect(() => {
+    trackRef.current?.scrollTo({ left: 0 });
+    setStopIdx(0);
+    const t = setTimeout(computeStops, 60);
+    const onResize = () => computeStops();
+    window.addEventListener('resize', onResize);
+    return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el || stops.length < 2) return;
+    const nearest = stops.reduce((best, v, i) => (Math.abs(v - el.scrollLeft) < Math.abs(stops[best] - el.scrollLeft) ? i : best), 0);
+    if (nearest !== stopIdx) setStopIdx(nearest);
   };
 
   const goTo = (i: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const target = Math.max(0, Math.min(visible.length - 1, i));
-    setIdx(target);
-    const cards = el.querySelectorAll<HTMLElement>('[data-card]');
-    cards[target]?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    const target = Math.max(0, Math.min(stops.length - 1, i));
+    setStopIdx(target);
+    el.scrollTo({ left: stops[target], behavior: 'smooth' });
   };
 
-  const go = (dir: number) => goTo(idx + dir);
+  const go = (dir: number) => goTo(stopIdx + dir);
 
   return (
     <div>
@@ -121,12 +138,13 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
                 </div>
                 <div className="flex flex-1 flex-col px-2 pb-2 pt-3.5">
                   <h3 className="text-[18px] font-bold leading-snug">{c.title}</h3>
-                  <p className="mt-1 truncate text-[13px] font-medium text-[#47617f]">Tutor Santri Pedia · {c.schedule.replace(/\u2013[\d.]+/, '')}</p>
+                  <p className="mt-1 text-[13px] font-medium text-[#47617f]">Tutor Santri Pedia</p>
                   <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[13px] font-medium text-[#33475e]">
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.user}</span>Maks 30 Peserta</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.lessons}</span>{c.meetings}</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.award}</span>Sertifikat</span>
                     <span className="flex items-center gap-2"><span className="text-[#7a8ca3]">{Icon.file}</span>Modul Kelas (PDF)</span>
+                    <span className="col-span-2 flex items-center gap-2 font-semibold"><span className="text-[#7a8ca3]">{Icon.clock}</span>{c.schedule.replace(/\u2013[\d.]+/, '')}</span>
                   </div>
                   <div className="mt-4 flex items-center gap-2.5 border-t border-[#042c60]/8 pt-3.5">
                     <p className={`${c.price.startsWith('Rp') ? 'text-[22px] font-extrabold leading-none tracking-tight' : 'text-[14.5px] font-extrabold leading-tight'}`}>{c.price}</p>
@@ -137,12 +155,12 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
               </article>
             ))}
           </div>
-          {visible.length > 1 && (
+          {stops.length > 1 && (
             <div className="mt-2 flex items-center justify-center gap-4">
               <button onClick={() => go(-1)} aria-label="Kelas sebelumnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#1cb0f6] hover:text-[#0b7ab8]">‹</button>
               <div className="flex items-center gap-1.5">
-                {visible.map((c, i) => (
-                  <button key={c.slug} onClick={() => goTo(i)} aria-label={`Ke kelas ${c.title}`} className={`h-2 rounded-full transition-all duration-300 ${i === idx ? 'w-7 bg-[#1d4ed8]' : 'w-2 bg-[#042c60]/20'}`}></button>
+                {stops.map((v, i) => (
+                  <button key={v} onClick={() => goTo(i)} aria-label={`Ke posisi ${i + 1}`} className={`h-2 rounded-full transition-all duration-300 ${i === stopIdx ? 'w-7 bg-[#1d4ed8]' : 'w-2 bg-[#042c60]/20'}`}></button>
                 ))}
               </div>
               <button onClick={() => go(1)} aria-label="Kelas berikutnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#1cb0f6] hover:text-[#0b7ab8]">›</button>
