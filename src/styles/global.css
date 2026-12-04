@@ -59,6 +59,50 @@
 @keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 .faq-panel { animation: faq-in .35s cubic-bezier(.22,.8,.3,1) both; }
 
+/* ===== Gerakan hero ala Say Briefly (CSS murni, aman tanpa JS) ===== */
+/* Kata stabilo bergoyang pelan seperti stiker ditempel miring */
+@keyframes hl-wiggle { 0%,100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(.6deg) translateY(-3px); } }
+.hl-wiggle { animation: hl-wiggle 5s ease-in-out infinite; }
+
+/* Garis bawah coretan tangan yang menggambar dirinya saat halaman dimuat */
+.draw-path { stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw-line 1.1s .7s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+/* Titik status berdenyut (pola pill "listening" Say Briefly) */
+.pulse-dot { position: relative; }
+.pulse-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid #1cb0f6; opacity: .7; animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* Elemen melayang naik-turun dengan ritme berbeda */
+@keyframes float-y { 0%,100% { transform: translateY(0) rotate(var(--tilt,0deg)); } 50% { transform: translateY(-10px) rotate(var(--tilt,0deg)); } }
+.anim-float { animation: float-y 5.5s ease-in-out infinite; }
+.anim-float-slow { animation: float-y 7.5s ease-in-out infinite; }
+
+/* Tombol play berdenyut */
+.play-pulse { position: relative; }
+.play-pulse::before, .play-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #ffe95c; animation: pulse-ring 2.2s ease-out infinite; }
+.play-pulse::after { animation-delay: 1.1s; }
+
+/* Progress bar tumbuh saat dimuat + kilau berjalan */
+.bar-fill { width: var(--w); animation: bar-grow 1.4s .5s cubic-bezier(.22,.8,.3,1) both; position: relative; overflow: hidden; }
+@keyframes bar-grow { from { width: 0; } to { width: var(--w); } }
+.bar-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%); transform: translateX(-100%); animation: bar-shine 2.8s 1.6s ease-in-out infinite; }
+@keyframes bar-shine { 0% { transform: translateX(-100%); } 45%,100% { transform: translateX(100%); } }
+
+/* Pola geometris hero bergeser sangat pelan */
+.hero-drift { animation: geo-drift 40s linear infinite; }
+@keyframes geo-drift { from { background-position: 0 0; } to { background-position: 144px 72px; } }
+
+/* Doodle bintang berputar pelan */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.doodle-spin { animation: spin-slow 14s linear infinite; transform-origin: center; }
+
+/* Panah coretan memantul halus ke arah CTA */
+@keyframes bob-y { 0%,100% { transform: translateY(0) rotate(8deg); } 50% { transform: translateY(7px) rotate(8deg); } }
+.anim-bob { animation: bob-y 2.6s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .lift, .fade-up, .fade-up-2, .faq-panel { transition: none; animation: none; }
+  .lift, .fade-up, .fade-up-2, .faq-panel, .hl-wiggle, .anim-float, .anim-float-slow, .anim-bob, .doodle-spin, .hero-drift, .bar-fill, .bar-fill::after, .play-pulse::before, .play-pulse::after, .pulse-dot::after { transition: none; animation: none; }
+  .draw-path { animation: none; stroke-dashoffset: 0; }
+  .bar-fill { width: var(--w); }
 }

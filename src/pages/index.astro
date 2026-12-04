@@ -21,22 +21,40 @@ const catalogClasses = kelasData.map(({ slug, title, category, categories, level
   <Header />
   <main>
     <!-- HERO terpusat ala Say Briefly -->
-    <section class="geo bg-[#edf5ff]">
-      <div class="mx-auto max-w-[1300px] px-4 pb-16 pt-12 text-center sm:px-6 lg:pt-16">
+    <section class="geo hero-drift relative overflow-hidden bg-[#edf5ff]">
+      <!-- Chip Arab melayang di sisi headline (elemen bergerak ala Say Briefly) -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1300px] lg:block">
+        <span class="anim-float absolute left-6 top-24 rounded-[14px] border border-[#042c60]/10 bg-white px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:-4deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">النَّحْو</span></span>
+        <span class="anim-float-slow absolute left-16 top-64 rounded-[14px] bg-[#fff3b0] px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:3deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">الصَّرْف</span></span>
+        <span class="anim-float-slow absolute right-6 top-24 rounded-[14px] bg-[#ddf4ff] px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:4deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">المُحَادَثَة</span></span>
+        <span class="anim-float absolute right-16 top-64 rounded-[14px] border border-[#042c60]/10 bg-white px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:-3deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">البَلَاغَة</span></span>
+        <svg class="doodle-spin absolute left-[22%] top-16 h-7 w-7 text-[#1cb0f6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+        <svg class="doodle-spin absolute right-[22%] top-40 h-5 w-5 text-[#f5c400]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+      </div>
+      <div class="relative mx-auto max-w-[1300px] px-4 pb-16 pt-12 text-center sm:px-6 lg:pt-16">
         <p class="fade-up inline-flex items-center gap-2 rounded-full border border-[#042c60]/15 bg-white px-4 py-2 text-[13px] font-bold">
-          <span class="h-2 w-2 rounded-full bg-[#1cb0f6]"></span>{hero.badge}
+          <span class="pulse-dot h-2 w-2 rounded-full bg-[#1cb0f6]"></span>{hero.badge}
         </p>
         <h1 class="font-display fade-up mx-auto mt-6 max-w-4xl text-[32px] leading-[1.05] sm:text-[66px] lg:text-[76px]">
-          Mahir <span class="hl">Bahasa Arab</span>,<br />{hero.headlineBottom}
+          Mahir <span class="relative inline-block"><span class="hl hl-wiggle">Bahasa Arab</span><svg class="absolute -bottom-3 left-0 w-full" height="12" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path class="draw-path" d="M3 9 C 60 3, 150 11, 297 5" fill="none" stroke="#042c60" stroke-width="4" stroke-linecap="round"/></svg></span>,<br />{hero.headlineBottom}
         </h1>
         <p class="fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#47617f]">{hero.subheadline}</p>
-        <div class="fade-up-2 mt-8">
+        <div class="fade-up-2 relative mt-8">
+          <svg class="anim-bob absolute -top-4 left-[calc(50%+130px)] hidden h-12 w-12 text-[#042c60] md:block" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 4 C 26 6, 38 16, 36 34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M28 28 L36 38 L44 29" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <a href="/kelas" class="inline-flex min-h-[56px] items-center rounded-full bg-[#042c60] px-9 text-base font-bold text-[#ffe95c] shadow-[0_14px_30px_-12px_rgba(4,44,96,.55)] transition hover:bg-[#032244]">Lihat Kelas</a>
           <p class="mt-4 text-sm font-semibold text-[#47617f]">{hero.microcopy}</p>
         </div>
 
         <!-- Mockup dashboard peserta 2 panel -->
-        <div class="fade-up-2 soft-card mx-auto mt-12 max-w-4xl overflow-hidden rounded-[24px] border border-[#042c60]/10 bg-white text-left">
+        <div class="relative mx-auto mt-12 max-w-4xl">
+        <!-- Kartu kecil melayang di sekitar mockup -->
+        <div aria-hidden="true" class="pointer-events-none absolute -left-10 top-16 z-10 hidden xl:block">
+          <p class="anim-float rounded-[14px] bg-[#042c60] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_14px_28px_-12px_rgba(4,44,96,.6)]" style="--tilt:-3deg">▶ Rekaman Tersedia</p>
+        </div>
+        <div aria-hidden="true" class="pointer-events-none absolute -right-10 top-40 z-10 hidden xl:block">
+          <p class="anim-float-slow rounded-[14px] bg-[#ffe95c] px-4 py-2.5 text-[13px] font-bold text-[#042c60] shadow-[0_14px_28px_-12px_rgba(4,44,96,.45)]" style="--tilt:3deg">🏆 E-Sertifikat Siap</p>
+        </div>
+        <div class="anim-float-slow fade-up-2 soft-card overflow-hidden rounded-[24px] border border-[#042c60]/10 bg-white text-left" style="--tilt:0deg">
           <div class="flex items-center gap-2 border-b border-[#042c60]/10 bg-[#f4f9ff] px-5 py-3">
             <span class="h-3 w-3 rounded-full bg-[#ffe95c]"></span>
             <span class="h-3 w-3 rounded-full bg-[#1cb0f6]"></span>
@@ -59,17 +77,17 @@ const catalogClasses = kelasData.map(({ slug, title, category, categories, level
             <div class="p-5">
               <div class="relative flex aspect-video items-center justify-center rounded-[16px] bg-[#042c60]">
                 <span class="font-arab text-4xl text-white/90" lang="ar" dir="rtl">النحو في سبعة أيام</span>
-                <span class="absolute flex h-14 w-14 items-center justify-center rounded-full bg-[#ffe95c] text-xl text-[#042c60]">▶</span>
+                <span class="play-pulse absolute flex h-14 w-14 items-center justify-center rounded-full bg-[#ffe95c] text-xl text-[#042c60]">▶</span>
                 <span class="absolute bottom-3 left-4 text-xs font-bold text-white/80">Rekaman — Nahwu Dasar, Pertemuan 1</span>
               </div>
               <div class="mt-5 space-y-3">
                 <div>
                   <div class="flex justify-between text-[13px] font-bold"><span>Nahwu Shorof</span><span>6 dari 8 pertemuan</span></div>
-                  <div class="mt-1.5 h-2.5 rounded-full bg-[#edf5ff]"><div class="h-2.5 w-3/4 rounded-full bg-[#1cb0f6]"></div></div>
+                  <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#edf5ff]"><div class="bar-fill h-2.5 rounded-full bg-[#1cb0f6]" style="--w:75%"></div></div>
                 </div>
                 <div>
                   <div class="flex justify-between text-[13px] font-bold"><span>Muhadatsah</span><span>4 dari 8 pertemuan</span></div>
-                  <div class="mt-1.5 h-2.5 rounded-full bg-[#edf5ff]"><div class="h-2.5 w-1/2 rounded-full bg-[#1cb0f6]"></div></div>
+                  <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#edf5ff]"><div class="bar-fill h-2.5 rounded-full bg-[#1cb0f6]" style="--w:50%"></div></div>
                 </div>
               </div>
               <div class="mt-5 flex flex-wrap gap-2 text-[13px] font-bold">
@@ -79,6 +97,7 @@ const catalogClasses = kelasData.map(({ slug, title, category, categories, level
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>
