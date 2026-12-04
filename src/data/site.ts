@@ -59,6 +59,7 @@ export interface KelasItem {
   priceNote: string;
   type: string;
   pastel: string;
+  image: string;
   desc: string;
   curriculum: string[];
   requirements: string[];
@@ -67,6 +68,7 @@ export interface KelasItem {
 export const kelas: KelasItem[] = [
   {
     slug: 'muhadatsah',
+    image: '/images/kelas-muhadatsah.jpg',
     title: 'Kelas Muhadatsah',
     category: 'Muhadatsah',
     categories: ['Muhadatsah', 'Live Zoom'],
@@ -93,6 +95,7 @@ export const kelas: KelasItem[] = [
   },
   {
     slug: 'nahwu-shorof',
+    image: '/images/kelas-nahwu.jpg',
     title: 'Kelas Nahwu Shorof',
     category: 'Nahwu · Shorof',
     categories: ['Nahwu', 'Shorof', 'Live Zoom'],
@@ -119,6 +122,7 @@ export const kelas: KelasItem[] = [
   },
   {
     slug: 'balaghah',
+    image: '/images/kelas-balaghah.jpg',
     title: 'Kelas Balaghah',
     category: 'Balaghah',
     categories: ['Balaghah', 'Live Zoom'],
@@ -141,6 +145,7 @@ export const kelas: KelasItem[] = [
   },
   {
     slug: 'debat-bahasa-arab',
+    image: '/images/kelas-debat.jpg',
     title: 'Pelatihan Debat Bahasa Arab',
     category: 'Debat',
     categories: ['Muhadatsah', 'Live Zoom'],

@@ -12,6 +12,7 @@ export interface CatalogClass {
   price: string;
   type: string;
   pastel: string;
+  image: string;
   desc: string;
 }
 
@@ -58,8 +59,8 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((c) => (
             <article key={c.slug} className="lift soft-card flex flex-col overflow-hidden rounded-[20px] border border-[#042c60]/10 bg-white">
-              <div className="relative flex h-36 items-center justify-center" style={{ background: c.pastel }}>
-                <span className="font-arab text-5xl font-bold text-[#042c60]" lang="ar" dir="rtl">{c.arabic}</span>
+              <div className="relative h-40 overflow-hidden" style={{ background: c.pastel }}>
+                <img src={c.image} alt={`Suasana ${c.title} Santri Pedia`} className="h-full w-full object-cover" loading="lazy" />
                 <span className="absolute left-3 top-3 rounded-full bg-[#042c60] px-3 py-1 text-[11px] font-bold text-[#ffe95c]">{c.type}</span>
               </div>
               <div className="flex flex-1 flex-col p-5">

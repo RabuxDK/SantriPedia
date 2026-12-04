@@ -15,28 +15,28 @@ const features = await getFeatures();
 const jadwalData = await getJadwal();
 const testimonials = await getTestimonials();
 const faqData = await getFaq();
-const catalogClasses = kelasData.map(({ slug, title, category, categories, level, arabic, meetings, schedule, price, type, pastel, desc }) => ({ slug, title, category, categories, level, arabic, meetings, schedule, price, type, pastel, desc }));
+const catalogClasses = kelasData.map(({ slug, title, category, categories, level, arabic, image, meetings, schedule, price, type, pastel, desc }) => ({ slug, title, category, categories, level, arabic, image, meetings, schedule, price, type, pastel, desc }));
 ---
 <Layout>
   <Header />
   <main>
     <!-- HERO terpusat ala Say Briefly -->
     <section class="geo hero-drift relative overflow-hidden bg-[#edf5ff]">
-      <!-- Chip Arab melayang di sisi headline (elemen bergerak ala Say Briefly) -->
+      <!-- Kata Arab melayang menyatu latar (watermark lembut, tanpa kartu) -->
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1300px] lg:block">
-        <span class="anim-float absolute left-6 top-24 rounded-[14px] border border-[#042c60]/10 bg-white px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:-4deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">النَّحْو</span></span>
-        <span class="anim-float-slow absolute left-16 top-64 rounded-[14px] bg-[#fff3b0] px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:3deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">الصَّرْف</span></span>
-        <span class="anim-float-slow absolute right-6 top-24 rounded-[14px] bg-[#ddf4ff] px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:4deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">المُحَادَثَة</span></span>
-        <span class="anim-float absolute right-16 top-64 rounded-[14px] border border-[#042c60]/10 bg-white px-4 py-2 shadow-[0_10px_24px_-12px_rgba(4,44,96,.35)]" style="--tilt:-3deg"><span class="font-arab text-2xl" lang="ar" dir="rtl">البَلَاغَة</span></span>
-        <svg class="doodle-spin absolute left-[22%] top-16 h-7 w-7 text-[#1cb0f6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
-        <svg class="doodle-spin absolute right-[22%] top-40 h-5 w-5 text-[#f5c400]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+        <span class="anim-float absolute left-4 top-24 text-[#042c60]/[0.13]" style="--tilt:-4deg"><span class="font-arab text-[64px] font-bold leading-none" lang="ar" dir="rtl">النَّحْو</span></span>
+        <span class="anim-float-slow absolute left-14 top-72 text-[#1cb0f6]/[0.16]" style="--tilt:3deg"><span class="font-arab text-[56px] font-bold leading-none" lang="ar" dir="rtl">الصَّرْف</span></span>
+        <span class="anim-float-slow absolute right-4 top-24 text-[#1cb0f6]/[0.16]" style="--tilt:4deg"><span class="font-arab text-[64px] font-bold leading-none" lang="ar" dir="rtl">المُحَادَثَة</span></span>
+        <span class="anim-float absolute right-14 top-72 text-[#042c60]/[0.13]" style="--tilt:-3deg"><span class="font-arab text-[56px] font-bold leading-none" lang="ar" dir="rtl">البَلَاغَة</span></span>
+        <svg class="doodle-spin absolute left-[22%] top-16 h-7 w-7 text-[#1cb0f6]/50" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+        <svg class="doodle-spin absolute right-[22%] top-40 h-5 w-5 text-[#f5c400]/60" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
       </div>
       <div class="relative mx-auto max-w-[1300px] px-4 pb-16 pt-12 text-center sm:px-6 lg:pt-16">
         <p class="fade-up inline-flex items-center gap-2 rounded-full border border-[#042c60]/15 bg-white px-4 py-2 text-[13px] font-bold">
           <span class="pulse-dot h-2 w-2 rounded-full bg-[#1cb0f6]"></span>{hero.badge}
         </p>
         <h1 class="font-display fade-up mx-auto mt-6 max-w-4xl text-[32px] leading-[1.05] sm:text-[66px] lg:text-[76px]">
-          Mahir <span class="relative inline-block"><span class="hl hl-wiggle">Bahasa Arab</span><svg class="absolute -bottom-4 left-0 w-full" height="16" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path class="draw-path" d="M3 13 C 70 3, 170 15, 297 4" fill="none" stroke="#042c60" stroke-width="5" stroke-linecap="round"/></svg></span>,<br />{hero.headlineBottom}
+          Mahir <span class="relative inline-block pb-[0.24em]"><span class="hl hl-wiggle">Bahasa Arab</span><svg class="absolute bottom-0 left-0 w-full" height="10" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path class="draw-path" d="M3 7 C 70 2, 180 9, 297 3" fill="none" stroke="#042c60" stroke-width="4" stroke-linecap="round"/></svg></span>,<br />{hero.headlineBottom}
         </h1>
         <p class="fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#47617f]">{hero.subheadline}</p>
         <div class="fade-up-2 relative mt-8">
@@ -49,10 +49,10 @@ const catalogClasses = kelasData.map(({ slug, title, category, categories, level
         <div class="relative mx-auto mt-12 max-w-4xl">
         <!-- Kartu kecil melayang di sekitar mockup -->
         <div aria-hidden="true" class="pointer-events-none absolute -left-10 top-16 z-10 hidden xl:block">
-          <p class="anim-float rounded-[14px] bg-[#042c60] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_14px_28px_-12px_rgba(4,44,96,.6)]" style="--tilt:-3deg">▶ Rekaman Tersedia</p>
+          <p class="anim-float rounded-[14px] bg-[#042c60]/85 px-4 py-2.5 text-[13px] font-bold text-white/95 backdrop-blur-sm" style="--tilt:-3deg">▶ Rekaman Tersedia</p>
         </div>
         <div aria-hidden="true" class="pointer-events-none absolute -right-10 top-40 z-10 hidden xl:block">
-          <p class="anim-float-slow rounded-[14px] bg-[#ffe95c] px-4 py-2.5 text-[13px] font-bold text-[#042c60] shadow-[0_14px_28px_-12px_rgba(4,44,96,.45)]" style="--tilt:3deg">🏆 E-Sertifikat Siap</p>
+          <p class="anim-float-slow rounded-[14px] bg-[#ffe95c]/80 px-4 py-2.5 text-[13px] font-bold text-[#042c60]/90 backdrop-blur-sm" style="--tilt:3deg">🏆 E-Sertifikat Siap</p>
         </div>
         <div class="anim-float-slow fade-up-2 soft-card overflow-hidden rounded-[24px] border border-[#042c60]/10 bg-white text-left" style="--tilt:0deg">
           <div class="flex items-center gap-2 border-b border-[#042c60]/10 bg-[#f4f9ff] px-5 py-3">

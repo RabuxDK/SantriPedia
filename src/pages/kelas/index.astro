@@ -7,7 +7,7 @@ import { getKelas } from '../../data/content';
 import { WA } from '../../data/site';
 
 const kelasData = await getKelas();
-const catalogClasses = kelasData.map(({ slug, title, category, categories, level, arabic, meetings, schedule, price, type, pastel, desc }) => ({ slug, title, category, categories, level, arabic, meetings, schedule, price, type, pastel, desc }));
+const catalogClasses = kelasData.map(({ slug, title, category, categories, level, arabic, image, meetings, schedule, price, type, pastel, desc }) => ({ slug, title, category, categories, level, arabic, image, meetings, schedule, price, type, pastel, desc }));
 ---
 <Layout title="Kelas — Santri Pedia" description="Katalog kelas Santri Pedia: Muhadatsah, Nahwu Shorof, Balaghah, dan Debat Bahasa Arab. Live via Zoom, rekaman, modul, dan e-sertifikat.">
   <Header />
