@@ -21,7 +21,7 @@ export const navLinks = [
 export const hero = {
   badge: 'Batch Baru Dibuka',
   headlineTop: 'Mahir Bahasa Arab,',
-  headlineBottom: 'Belajar dari Nol Sampai Bisa Baca Kitab',
+  headlineBottom: 'dari Nol sampai Bisa Baca Kitab',
   subheadline:
     'Kelas online tata bahasa Arab untuk santri dan umum: Nahwu, Shorof, Muhadatsah, sampai Balaghah. Live via Zoom bersama tutor kompeten, lengkap dengan rekaman, modul, dan e-sertifikat.',
   microcopy: 'Rp50.000 · 8 Pertemuan · via Zoom · Rekaman + E-Sertifikat',

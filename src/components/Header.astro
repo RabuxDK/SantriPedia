@@ -4,16 +4,16 @@ import { site, navLinks, WA } from '../data/site';
 <header class="sticky top-3 z-50 px-3 sm:px-6">
   <div class="mx-auto flex max-w-[1300px] items-center gap-3 rounded-full border border-[#042c60]/10 bg-white/80 py-2 pl-3 pr-2 shadow-[0_10px_35px_-15px_rgba(4,44,96,.35)] backdrop-blur-md sm:gap-5 sm:pl-4">
     <a href="/" class="flex min-w-0 items-center gap-3">
-      <img src={site.logo} alt="Logo Santri Pedia" class="h-11 w-11 shrink-0 rounded-full object-cover" width="44" height="44" />
+      <img src={site.logo} alt="Logo Santri Pedia" class="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" width="44" height="44" />
       <span class="leading-tight">
-        <span class="block truncate text-[17px] font-bold tracking-tight">Santri Pedia</span>
+        <span class="block truncate text-[15px] font-bold tracking-tight sm:text-[17px]">Santri Pedia</span>
         <span class="block text-[11px] font-medium leading-tight text-[#47617f]">Kelas Tata<br class="sm:hidden" /> Bahasa Arab</span>
       </span>
     </a>
     <nav class="ml-auto hidden items-center gap-6 text-[15px] font-semibold md:flex" aria-label="Navigasi utama">
       {navLinks.map((l) => <a href={l.href} class="transition hover:text-[#1cb0f6]">{l.label}</a>)}
     </nav>
-    <a href="/daftar" class="ml-auto inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] transition hover:bg-[#032244] md:ml-0">Daftar Kelas</a>
+    <a href="/daftar" class="ml-auto inline-flex min-h-[42px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#042c60] px-4 text-[13px] font-bold text-[#ffe95c] transition hover:bg-[#032244] sm:px-5 sm:text-sm md:ml-0">Daftar Kelas</a>
   </div>
   <nav class="mx-auto mt-2 flex max-w-[1300px] justify-center gap-5 rounded-full bg-white/70 py-2 text-sm font-semibold backdrop-blur-md md:hidden" aria-label="Navigasi seluler">
     {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
