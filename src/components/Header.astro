@@ -13,9 +13,7 @@ const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
           <span class="block text-[11px] font-medium leading-tight text-[#47617f]">Kelas Tata<br class="sm:hidden" /> Bahasa Arab</span>
         </span>
       </a>
-      <div class="ml-auto flex shrink-0 items-center gap-2">
-        <a href="/login" class="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border-2 border-[#042c60] px-4 text-[13px] font-bold text-[#042c60] transition hover:bg-[#042c60] hover:text-[#ffe95c] sm:px-5 sm:text-sm">Login</a>
-        <a href="/daftar" class="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full bg-[#042c60] px-4 text-[13px] font-bold text-[#ffe95c] transition hover:bg-[#032244] sm:px-5 sm:text-sm">Daftar</a>
+      <div class="ml-auto flex shrink-0 items-center">
         <button id="burger-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="burger-menu" class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#042c60]/15 bg-white text-[#042c60] transition hover:border-[#1cb0f6]">
           <svg id="burger-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-5 w-5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" /></svg>
           <svg id="burger-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="hidden h-5 w-5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>
@@ -35,8 +33,12 @@ const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
           </li>
         ))}
       </ul>
-      <div class="mt-2 border-t border-dashed border-[#042c60]/15 px-4 pb-2 pt-3">
-        <p class="text-[13px] font-medium leading-relaxed text-[#47617f]">Sudah punya akun peserta? Masuk lewat tombol <strong class="text-[#042c60]">Login</strong> di atas.</p>
+      <div class="mt-2 border-t border-dashed border-[#042c60]/15 px-1 pb-1 pt-3">
+        <div class="flex gap-2">
+          <a href="/login" class="burger-link inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full border-2 border-[#042c60] px-4 text-sm font-bold text-[#042c60] transition hover:bg-[#042c60] hover:text-[#ffe95c]">Login</a>
+          <a href="/daftar" class="burger-link inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-4 text-sm font-bold text-[#ffe95c] transition hover:bg-[#032244]">Daftar</a>
+        </div>
+        <p class="px-3 pb-1 pt-3 text-center text-[12.5px] font-medium leading-relaxed text-[#47617f]">Sudah punya akun peserta? Masuk lewat tombol <strong class="text-[#042c60]">Login</strong>.</p>
       </div>
     </nav>
   </div>
