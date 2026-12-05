@@ -31,10 +31,24 @@ const Icon = {
   file: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" strokeLinejoin="round" /><path d="M14 3v4h4" strokeLinejoin="round" /></svg>
   ),
+
   clock: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" strokeLinecap="round" /></svg>
   ),
 };
+
+// Chart batang kesulitan: jumlah batang terisi = tingkat (1 pemula, 2 semua tingkat/menengah, 3 lanjutan)
+const levelRank = (level: string) => (/lanjut|mahir/i.test(level) ? 3 : /pemula|dasar/i.test(level) ? 1 : 2);
+function LevelBars({ level }: { level: string }) {
+  const rank = levelRank(level);
+  return (
+    <svg viewBox="0 0 16 14" className="h-[13px] w-[15px] shrink-0" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={i * 5.5} y={9 - i * 4.5} width="4" height={5 + i * 4.5} rx="1" fill="#042c60" fillOpacity={i < rank ? 1 : 0.22} />
+      ))}
+    </svg>
+  );
+}
 
 export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) {
   const [active, setActive] = useState('Semua');
@@ -96,10 +110,10 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
             role="tab"
             aria-selected={active === f}
             onClick={() => setActive(f)}
-            className={`min-h-[42px] rounded-full border px-5 text-sm font-bold transition ${
+            className={`min-h-[42px] rounded-[8px] border px-5 text-sm font-bold transition ${
               active === f
-                ? 'border-[#1cb0f6] bg-[#1cb0f6] text-white'
-                : 'border-[#042c60]/20 bg-white text-[#042c60] hover:border-[#1cb0f6]'
+                ? 'border-[#042c60] bg-[#042c60] text-[#ffd83d]'
+                : 'border-[#042c60]/20 bg-white text-[#042c60] hover:border-[#2b8fe6]'
             }`}
           >
             {f}
@@ -129,7 +143,7 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
               <article
                 key={c.slug}
                 data-card
-                className="lift flex w-[82%] shrink-0 snap-start flex-col rounded-[22px] border border-[#042c60]/12 bg-white p-3 shadow-[0_14px_30px_-18px_rgba(4,44,96,.35)] sm:w-[320px]"
+                className="lift flex w-[82%] shrink-0 snap-start flex-col rounded-[16px] border-2 border-[#042c60] bg-white p-3 sm:w-[320px]"
               >
                 <div className="relative overflow-hidden rounded-[16px]" style={{ background: c.pastel }}>
                   <img src={c.image} alt={`Suasana ${c.title} Santri Pedia`} className="aspect-[16/8] w-full object-cover" loading="lazy" />
@@ -148,7 +162,7 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
                   </div>
                   <div className="mt-4 flex items-center gap-2.5 border-t border-[#042c60]/8 pt-3.5">
                     <p className={`${c.price.startsWith('Rp') ? 'text-[22px] font-extrabold leading-none tracking-tight' : 'text-[14.5px] font-extrabold leading-tight'}`}>{c.price}</p>
-                    <span className="rounded-[8px] bg-[#d3f36b] px-2.5 py-1 text-[11.5px] font-bold text-[#2b3a12]">▥ {c.level}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] bg-[#ffd83d] px-2.5 py-1 text-[11.5px] font-bold text-[#042c60]"><LevelBars level={c.level} />{c.level}</span>
                     <a href={`/kelas/${c.slug}`} aria-label={`Detail ${c.title}`} className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-base font-bold text-[#ffe95c] transition hover:bg-[#032244]">→</a>
                   </div>
                 </div>
@@ -157,13 +171,13 @@ export default function CatalogFilter({ classes }: { classes: CatalogClass[] }) 
           </div>
           {stops.length > 1 && (
             <div className="mt-2 flex items-center justify-center gap-4">
-              <button onClick={() => go(-1)} aria-label="Kelas sebelumnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#1cb0f6] hover:text-[#0b7ab8]">‹</button>
+              <button onClick={() => go(-1)} aria-label="Kelas sebelumnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#2b8fe6] hover:text-[#0b7ab8]">‹</button>
               <div className="flex items-center gap-1.5">
                 {stops.map((v, i) => (
-                  <button key={v} onClick={() => goTo(i)} aria-label={`Ke posisi ${i + 1}`} className={`h-2 rounded-full transition-all duration-300 ${i === stopIdx ? 'w-7 bg-[#1d4ed8]' : 'w-2 bg-[#042c60]/20'}`}></button>
+                  <button key={v} onClick={() => goTo(i)} aria-label={`Ke posisi ${i + 1}`} className={`h-2 rounded-full transition-all duration-300 ${i === stopIdx ? 'w-7 bg-[#2b8fe6]' : 'w-2 bg-[#042c60]/20'}`}></button>
                 ))}
               </div>
-              <button onClick={() => go(1)} aria-label="Kelas berikutnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#1cb0f6] hover:text-[#0b7ab8]">›</button>
+              <button onClick={() => go(1)} aria-label="Kelas berikutnya" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-lg font-bold transition hover:border-[#2b8fe6] hover:text-[#0b7ab8]">›</button>
             </div>
           )}
         </div>

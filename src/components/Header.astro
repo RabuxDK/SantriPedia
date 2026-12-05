@@ -4,17 +4,31 @@ import { site, navLinks } from '../data/site';
 const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
 ---
 <header class="sticky top-3 z-50 px-3 sm:px-6">
-  <div class="relative mx-auto max-w-[1300px]">
-    <div class="flex items-center gap-2 rounded-full border border-[#042c60]/10 bg-white/80 py-2 pl-3 pr-2 shadow-[0_10px_35px_-15px_rgba(4,44,96,.35)] backdrop-blur-md sm:gap-3 sm:pl-4">
+  <div class="relative mx-auto flex max-w-[1300px] items-stretch">
+    <!-- Ujung pena kuning ala Say Briefly: bar navigasi dibaca sebagai qalam -->
+    <!-- Ujung pensil: kayu diraut bergelombang + grafit navy; badan pensil = bar navigasi yang berwarna kuning di sisi kiri -->
+    <!-- Ujung pensil diraut: kerucut kayu, batas cat bergelombang 3 sisi heksagon, grafit navy kecil.
+         Badan kuning menyambung ke bar navigasi (bar = badan pensil). -->
+    <svg class="-mr-px hidden w-[72px] shrink-0 self-stretch lg:block" viewBox="0 0 72 58" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#042c60" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+        <path d="M54 .7 L8 29 L54 57.3 Z" fill="#fff1c2" vector-effect="non-scaling-stroke"/>
+        <path d="M21 21 L8 29 L21 37 Q18 29 21 21 Z" fill="#042c60" vector-effect="non-scaling-stroke"/>
+        <path d="M72 .7 H52 Q43 10 52 19.5 Q43 29 52 38.5 Q43 48 52 57.3 H72" fill="#ffd83d" vector-effect="non-scaling-stroke"/>
+        <path d="M52 19.5 H72 M52 38.5 H72" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+    <div class="flex flex-1 items-center gap-2 rounded-[14px] border border-[#042c60]/15 bg-[#fbfdff]/90 bg-[linear-gradient(90deg,#ffd83d_0,#fff1a8_60px,rgba(251,253,255,0)_280px)] py-2 pl-3 pr-2 backdrop-blur-md sm:gap-3 sm:pl-4 lg:rounded-l-none lg:border-l-0 lg:pl-7">
       <a href="/" class="flex min-w-0 items-center gap-3">
-        <img src={site.logo} alt="Logo Santri Pedia" class="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" width="44" height="44" />
-        <span class="leading-tight">
-          <span class="block truncate text-[15px] font-bold tracking-tight sm:text-[17px]">Santri Pedia</span>
-          <span class="block text-[11px] font-medium leading-tight text-[#47617f]">Kelas Tata<br class="sm:hidden" /> Bahasa Arab</span>
-        </span>
+        <img src={site.logo} alt="Logo Santri Pedia" class="h-10 w-10 shrink-0 rounded-full object-cover" width="40" height="40" />
+        <span class="text-[17px] font-bold tracking-tight">Santri Pedia</span>
       </a>
-      <div class="ml-auto flex shrink-0 items-center">
-        <button id="burger-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="burger-menu" class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#042c60]/15 bg-white text-[#042c60] transition hover:border-[#1cb0f6]">
+      <p class="hidden border-l border-dashed border-[#042c60]/25 pl-3 font-mono text-[12px] leading-tight xl:block">Kelas live tiap malam.<br />Rekaman tersimpan.</p>
+      <nav aria-label="Navigasi" class="ml-auto hidden items-center gap-7 text-[15px] font-semibold lg:flex">
+        {navLinks.map((l) => <a href={l.href} class="underline-offset-4 hover:underline">{l.label}</a>)}
+      </nav>
+      <a href="/daftar" class="ml-4 hidden min-h-[42px] items-center rounded-[8px] bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] shadow-[0_1px_2px_rgba(0,0,0,.08)] transition hover:bg-[#032244] lg:inline-flex">Daftar</a>
+      <div class="ml-auto flex shrink-0 items-center lg:ml-0">
+        <button id="burger-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="burger-menu" class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[8px] border border-[#042c60]/15 bg-white text-[#042c60] transition hover:border-[#2b8fe6]">
           <svg id="burger-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-5 w-5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" /></svg>
           <svg id="burger-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="hidden h-5 w-5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>
         </button>

@@ -16,141 +16,157 @@ const jadwalData = await getJadwal();
 const testimonials = await getTestimonials();
 const faqData = await getFaq();
 const catalogClasses = kelasData.map(({ slug, title, category, categories, level, arabic, image, meetings, schedule, price, type, pastel, desc }) => ({ slug, title, category, categories, level, arabic, image, meetings, schedule, price, type, pastel, desc }));
+// Bingkai fitur bergantian kuning logo / biru cincin logo, seperti kartu berbingkai Say Briefly
+const frames = ['bg-[#ffd83d]', 'bg-[#8cc6f5]'];
 ---
 <Layout>
   <Header />
-  <main>
-    <!-- HERO terpusat ala Say Briefly -->
-    <section class="geo hero-drift relative overflow-hidden bg-[#edf5ff]">
-      <!-- Kata Arab melayang menyatu latar (watermark lembut, tanpa kartu) -->
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1300px] lg:block">
-        <span class="anim-float absolute left-4 top-24 text-[#042c60]/[0.10]" style="--tilt:-4deg"><span class="font-arab-display text-[76px] font-black leading-none" lang="ar" dir="rtl">النَّحْو</span></span>
-        <span class="anim-float-slow absolute left-14 top-72 text-[#1cb0f6]/[0.13]" style="--tilt:3deg"><span class="font-arab-display text-[64px] font-black leading-none" lang="ar" dir="rtl">الصَّرْف</span></span>
-        <span class="anim-float-slow absolute right-4 top-24 text-[#1cb0f6]/[0.13]" style="--tilt:4deg"><span class="font-arab-display text-[76px] font-black leading-none" lang="ar" dir="rtl">المُحَادَثَة</span></span>
-        <span class="anim-float absolute right-14 top-72 text-[#042c60]/[0.10]" style="--tilt:-3deg"><span class="font-arab-display text-[64px] font-black leading-none" lang="ar" dir="rtl">البَلَاغَة</span></span>
-        <svg class="doodle-spin absolute left-[22%] top-16 h-7 w-7 text-[#1cb0f6]/50" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
-        <svg class="doodle-spin absolute right-[22%] top-40 h-5 w-5 text-[#f5c400]/60" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
-      </div>
-      <div class="relative mx-auto max-w-[1300px] px-4 pb-16 pt-12 text-center sm:px-6 lg:pt-16">
-        <p class="fade-up inline-flex items-center gap-2 rounded-full border border-[#042c60]/15 bg-white px-4 py-2 text-[13px] font-bold">
-          <span class="pulse-dot h-2 w-2 rounded-full bg-[#1cb0f6]"></span>{hero.badge}
+  <main class="-mt-16 bg-[#f7fbff]">
+    <!-- HERO: kanvas biru langit poster; main ditarik ke atas agar main ditarik ke atas agar header melayang di atasnya -->
+    <section class="relative bg-[#d3e7fb] pt-16">
+      <!-- Sketsa garis tangan: kitab di atas rehal (kiri), lentera & kalender kelas (kanan) -->
+      <svg aria-hidden="true" class="pointer-events-none absolute left-[1%] top-[400px] hidden w-[290px] -rotate-6 text-[#042c60] lg:block 2xl:left-[5%]" viewBox="0 0 300 270" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- rehal: dua papan bersilang penopang kitab -->
+        <path d="M64 206 L80 200 L244 252 L228 258 Z" fill="#fbfdff"/>
+        <path d="M236 206 L220 200 L56 252 L72 258 Z" fill="#fbfdff"/>
+        <path d="M130 228 l40 0" stroke-width="1.6"/>
+        <!-- tumpukan halaman di bawah -->
+        <path d="M28 194 L28 204 C 70 192, 120 196, 150 216 C 180 196, 230 192, 272 204 L272 194" fill="#fbfdff"/>
+        <path d="M34 200 C 72 190, 118 193, 150 210 M266 200 C 228 190, 182 193, 150 210" stroke-width="1.4"/>
+        <!-- dua halaman terbuka -->
+        <path d="M150 92 C 120 72, 72 68, 28 82 L 28 194 C 72 182, 120 186, 150 206 Z" fill="#fbfdff"/>
+        <path d="M150 92 C 180 72, 228 68, 272 82 L 272 194 C 228 182, 180 186, 150 206 Z" fill="#fbfdff"/>
+        <path d="M150 92 V206" stroke-width="1.6"/>
+        <!-- baris tulisan Arab -->
+        <path d="M132 106 c-8 4-14-3-22 0 s-12 4-20 0 s-14-4-22 1 s-12 2-22-1 M132 126 c-10 3-15-4-24 0 s-14 3-22-1 s-12-3-20 1 M132 146 c-8 4-13-3-22 0 s-14 4-22 0 s-12-3-24 1 s-10 2-18-1 M132 166 c-9 3-16-3-24 0 s-12 3-18 0" stroke-width="2"/>
+        <path d="M168 106 c8 4 14-3 22 0 s12 4 20 0 s14-4 22 1 s12 2 22-1 M168 126 c10 3 15-4 24 0 s14 3 22-1 s12-3 20 1 M168 146 c8 4 13-3 22 0 s14 4 22 0 s12-3 24 1 M168 166 c9 3 16-3 24 0" stroke-width="2"/>
+        <g fill="currentColor" stroke="none"><circle cx="98" cy="99" r="1.8"/><circle cx="70" cy="119" r="1.8"/><circle cx="112" cy="139" r="1.8"/><circle cx="198" cy="99" r="1.8"/><circle cx="226" cy="119" r="1.8"/><circle cx="186" cy="159" r="1.8"/></g>
+        <!-- pita pembatas -->
+        <path d="M206 192 V232 l-7-7 l-7 7 V190" fill="#ffd83d"/>
+        <!-- pensil: badan heksagonal kuning, ring logam, penghapus, ujung kayu diraut -->
+        <g transform="translate(200 74) rotate(-38)">
+          <path d="M0 0 H86 V18 H0 Z" fill="#ffd83d"/>
+          <path d="M0 6 H86 M0 12 H86" stroke-width="1.4"/>
+          <path d="M86 -1 H100 V19 H86 Z" fill="#fbfdff"/>
+          <path d="M91 -1 V19 M95.5 -1 V19" stroke-width="1.4"/>
+          <path d="M100 -1 H108 C 114 -1, 114 19, 108 19 H100 Z" fill="#8cc6f5"/>
+          <path d="M0 0 C -3 3, -3 6, 0 6 C -3 8, -3 11, 0 12 C -3 14, -3 17, 0 18 L -24 9 Z" fill="#fff1c2"/>
+          <path d="M-24 9 L -15 5.6 C -13.5 7.5, -13.5 10.5, -15 12.4 Z" fill="currentColor"/>
+        </g>
+        <!-- coretan tangan dari ujung pensil -->
+        <path d="M168 99 c5-3 10 2 16-1" stroke-width="1.6"/>
+      </svg>
+      <svg aria-hidden="true" class="pointer-events-none absolute right-[2%] top-[400px] hidden w-[250px] rotate-3 text-[#042c60] lg:block 2xl:right-[6%]" viewBox="0 0 250 240" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- lentera fanous: gantungan, kubah, badan berjendela lengkung, cahaya kuning, ekor rumbai -->
+        <path d="M60 0 v10"/>
+        <circle cx="60" cy="14" r="4"/>
+        <path d="M60 18 v4"/>
+        <path d="M42 46 C 42 32, 50 24, 60 22 C 70 24, 78 32, 78 46 Z" fill="#fbfdff"/>
+        <path d="M50 46 C 52 36, 56 30, 60 28 M70 46 C 68 36, 64 30, 60 28" stroke-width="1.6"/>
+        <path d="M36 46 h48 v6 h-48 z" fill="#ffd83d"/>
+        <path d="M40 52 L 34 112 H 86 L 80 52 Z" fill="#fff1a8"/>
+        <path d="M48 104 V 74 C 48 64, 54 60, 54 60 C 54 60, 58 64, 58 74 V 104 Z M62 104 V 74 C 62 64, 66 60, 66 60 C 66 60, 72 64, 72 74 V 104 Z" fill="#ffd83d" stroke-width="1.8"/>
+        <path d="M58 92 c-1-6 3-8 2-14 c4 4 4 10 0 14" fill="#fbfdff" stroke-width="1.4"/>
+        <path d="M30 112 h60 v7 h-60 z" fill="#fbfdff"/>
+        <path d="M38 119 L 60 142 L 82 119 Z" fill="#fbfdff"/>
+        <path d="M48 119 L 60 132 L 72 119" stroke-width="1.4"/>
+        <path d="M60 142 v10 M54 152 h12 l-2 16 h-8 z" fill="#ffd83d"/>
+        <path d="M58 156 v10 M62 156 v10" stroke-width="1.2"/>
+        <path d="M124 92 h108 v116 h-108 z" fill="#fbfdff"/>
+        <path d="M124 116 h108 M146 82 v20 M178 82 v20 M210 82 v20"/>
+        <path d="M138 138 l10 10 m0 -10 l-10 10 M170 138 c4 -6 12 -6 14 2 s-10 10 -14 6 M204 136 l12 12 M138 176 c8-4 14 4 22 0 M174 174 l10 10 m0-10 l-10 10 M204 174 c6 -6 14 -2 12 6"/>
+      </svg>
+
+      <div class="relative mx-auto max-w-[1300px] px-4 pt-16 text-center sm:px-6 lg:pt-20">
+        <p class="fade-up mono-badge max-sm:text-[12px]">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6c3-1.5 6-1.5 9 1 3-2.5 6-2.5 9-1v12c-3-1.5-6-1.5-9 1-3-2.5-6-2.5-9-1z"/><path d="M12 7v12"/></svg></span>
+          <span>{hero.badge.toLowerCase()} · untuk santri &amp; umum</span>
         </p>
-        <h1 class="font-display fade-up mx-auto mt-6 max-w-4xl text-[32px] leading-[1.05] sm:text-[66px] lg:text-[76px]">
-          Mahir <span class="relative inline-block pb-[0.24em]"><span class="hl hl-wiggle">Bahasa Arab</span><svg class="absolute bottom-0 left-0 w-full" height="10" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path class="draw-path" d="M3 7 C 70 2, 180 9, 297 3" fill="none" stroke="#042c60" stroke-width="4" stroke-linecap="round"/></svg></span>,<br />{hero.headlineBottom}
+        <h1 class="font-display fade-up mx-auto mt-8 max-w-5xl text-[40px] sm:text-[66px] lg:text-[84px]">
+          Mahir <span class="hl">Bahasa Arab</span>,<br />{hero.headlineBottom}
         </h1>
-        <p class="fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#47617f]">{hero.subheadline}</p>
-        <div class="fade-up-2 relative mt-8">
-          <svg class="anim-bob absolute -top-4 left-[calc(50%+130px)] hidden h-12 w-12 text-[#042c60] md:block" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 4 C 26 6, 38 16, 36 34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M28 28 L36 38 L44 29" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <a href="/kelas" class="inline-flex min-h-[56px] items-center rounded-full bg-[#042c60] px-9 text-base font-bold text-[#ffe95c] shadow-[0_14px_30px_-12px_rgba(4,44,96,.55)] transition hover:bg-[#032244]">Lihat Kelas</a>
-          <p class="mt-4 text-sm font-semibold text-[#47617f]">{hero.microcopy}</p>
+        <p class="fade-up-2 mx-auto mt-7 max-w-2xl text-lg leading-relaxed sm:text-xl">{hero.subheadline}</p>
+        <div class="fade-up-2 mt-9">
+          <a href="/kelas" class="inline-flex min-h-[58px] items-center rounded-[10px] bg-[#042c60] px-10 text-lg font-bold text-[#ffd83d] shadow-[0_1px_2px_rgba(0,0,0,.08)] transition hover:bg-[#032244]">Lihat Kelas</a>
+          <p class="mt-4 text-sm font-medium">{hero.microcopy}</p>
         </div>
 
-        <!-- Mockup dashboard peserta 2 panel -->
-        <div class="relative mx-auto mt-12 max-w-4xl">
-        <!-- Kartu kecil melayang di sekitar mockup -->
-        <div aria-hidden="true" class="pointer-events-none absolute -left-10 top-16 z-10 hidden xl:block">
-          <p class="anim-float rounded-[14px] bg-[#042c60]/85 px-4 py-2.5 text-[13px] font-bold text-white/95 backdrop-blur-sm" style="--tilt:-3deg">▶ Rekaman Tersedia</p>
-        </div>
-        <div aria-hidden="true" class="pointer-events-none absolute -right-10 top-40 z-10 hidden xl:block">
-          <p class="anim-float-slow rounded-[14px] bg-[#ffe95c]/80 px-4 py-2.5 text-[13px] font-bold text-[#042c60]/90 backdrop-blur-sm" style="--tilt:3deg">🏆 E-Sertifikat Siap</p>
-        </div>
-        <div class="anim-float-slow fade-up-2 soft-card overflow-hidden rounded-[24px] border border-[#042c60]/10 bg-white text-left" style="--tilt:0deg">
-          <div class="flex items-center gap-2 border-b border-[#042c60]/10 bg-[#f4f9ff] px-5 py-3">
-            <span class="h-3 w-3 rounded-full bg-[#ffe95c]"></span>
-            <span class="h-3 w-3 rounded-full bg-[#1cb0f6]"></span>
-            <span class="h-3 w-3 rounded-full bg-[#042c60]/25"></span>
-            <span class="ml-3 text-xs font-bold text-[#47617f]">Dashboard Peserta — Santri Pedia</span>
+        <!-- Jendela dashboard peserta yang mengintip ke pita navy di bawahnya -->
+        <div class="fade-up-2 relative z-10 mx-auto -mb-44 mt-14 max-w-4xl overflow-hidden rounded-[16px] border-2 border-[#042c60] bg-[#fbfdff] text-left">
+          <div class="flex items-center gap-3 border-b-2 border-dashed border-[#042c60]/20 px-5 py-3">
+            <img src="/images/logo.png" alt="" class="h-7 w-7 rounded-full" width="28" height="28" />
+            <span class="text-sm font-bold">Dashboard Peserta</span>
+            <span class="ml-auto rounded-[6px] bg-[#ffd83d] px-2.5 py-1 font-mono text-[11px]">contoh tampilan</span>
           </div>
-          <div class="grid sm:grid-cols-[240px_1fr]">
-            <aside class="border-b border-[#042c60]/10 bg-[#f4f9ff] p-5 sm:border-b-0 sm:border-r">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#0b7ab8]">Kelas Saya</p>
-              <ul class="mt-3 space-y-2 text-sm font-semibold">
-                <li class="rounded-[10px] bg-[#ddf4ff] px-3 py-2">Nahwu Shorof</li>
-                <li class="rounded-[10px] px-3 py-2">Muhadatsah</li>
-                <li class="rounded-[10px] px-3 py-2">Balaghah</li>
+          <div class="grid sm:grid-cols-[230px_1fr]">
+            <aside class="border-b-2 border-dashed border-[#042c60]/20 p-5 sm:border-b-0 sm:border-r-2">
+              <p class="font-mono text-xs text-[#47617f]">kelas saya</p>
+              <ul class="mt-3 space-y-1.5 text-sm font-semibold">
+                <li class="rounded-[8px] bg-[#d3e7fb] px-3 py-2">Nahwu Shorof</li>
+                <li class="rounded-[8px] px-3 py-2">Muhadatsah</li>
+                <li class="rounded-[8px] px-3 py-2">Balaghah</li>
               </ul>
-              <p class="mt-5 text-xs font-bold uppercase tracking-wider text-[#0b7ab8]">Fasilitas</p>
-              <ul class="mt-3 space-y-1.5 text-[13px] font-medium text-[#47617f]">
+              <p class="mt-5 font-mono text-xs text-[#47617f]">fasilitas</p>
+              <ul class="mt-2 space-y-1.5 text-[13px] font-medium">
                 {facilities.map((f) => <li>✓ {f}</li>)}
               </ul>
             </aside>
             <div class="p-5">
-              <div class="relative flex aspect-video items-center justify-center overflow-hidden rounded-[16px] bg-[#042c60]">
+              <div class="relative flex aspect-video items-center justify-center overflow-hidden rounded-[12px] bg-[#042c60]">
                 <img src="/images/dashboard-rekaman.jpg" alt="Thumbnail rekaman kelas Nahwu dan Shorof untuk pemula" class="absolute inset-0 h-full w-full object-cover" />
-                <span class="absolute inset-0 bg-[#042c60]/25"></span>
-                <span class="play-pulse relative flex h-14 w-14 items-center justify-center rounded-full bg-[#ffe95c] text-xl text-[#042c60] shadow-[0_10px_24px_-8px_rgba(0,0,0,.5)]">▶</span>
-                <span class="absolute bottom-3 left-4 rounded-full bg-black/55 px-3 py-1 text-xs font-bold text-white">Rekaman — Nahwu Dasar, Pertemuan 1</span>
-                <span class="absolute right-4 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white">12:47</span>
+                <span class="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#ffd83d] text-xl text-[#042c60]">▶</span>
+                <span class="absolute bottom-3 left-4 rounded-[6px] bg-[#042c60]/85 px-3 py-1 text-xs font-bold text-white">Rekaman: Nahwu Dasar, Pertemuan 1</span>
               </div>
               <div class="mt-5 space-y-3">
-                <div>
-                  <div class="flex justify-between text-[13px] font-bold"><span>Nahwu Shorof</span><span>6 dari 8 pertemuan</span></div>
-                  <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#edf5ff]"><div class="bar-fill h-2.5 rounded-full bg-[#1cb0f6]" style="--w:75%"></div></div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-[13px] font-bold"><span>Muhadatsah</span><span>4 dari 8 pertemuan</span></div>
-                  <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#edf5ff]"><div class="bar-fill h-2.5 rounded-full bg-[#1cb0f6]" style="--w:50%"></div></div>
-                </div>
-              </div>
-              <div class="mt-5 flex flex-wrap gap-2 text-[13px] font-bold">
-                <span class="rounded-full bg-[#fff3b0] px-3 py-1.5">Modul PDF Tersimpan</span>
-                <span class="rounded-full bg-[#dff7ec] px-3 py-1.5">E-Sertifikat Siap Unduh</span>
-                <span class="rounded-full bg-[#ddf4ff] px-3 py-1.5">Kuis: Selesai</span>
+                {[['Nahwu Shorof', '6 dari 8 pertemuan', '75%'], ['Muhadatsah', '4 dari 8 pertemuan', '50%']].map(([k, n, w]) => (
+                  <div>
+                    <div class="flex justify-between text-[13px] font-bold"><span>{k}</span><span>{n}</span></div>
+                    <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#d3e7fb]"><div class="bar-fill h-2.5 rounded-full bg-[#2b8fe6]" style={`--w:${w}`}></div></div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
-        </div>
       </div>
     </section>
 
-    <!-- Pita transisi: 2 format belajar -->
-    <section class="bg-[#ddf4ff]">
-      <div class="mx-auto max-w-[1300px] px-4 py-14 sm:px-6">
-        <p class="text-center"><span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-bold"><span class="h-2 w-2 rounded-full bg-[#1cb0f6]"></span>Dua cara belajar di Santri Pedia</span></p>
-        <div class="mt-8 grid gap-6 md:grid-cols-2">
-          {formats.map((f, i) => (
-            <article class="reveal lift rounded-[24px] border-2 border-[#ffe95c] bg-[#042c60] p-7 text-white" style={`transition-delay:${i * 120}ms`}>
-              <h2 class="text-2xl font-bold">{f.title}</h2>
-              <p class="mt-3 leading-relaxed text-white/85">{f.text}</p>
-              <div class="mt-5 rounded-[16px] bg-white/10 p-4">
-                <ul class="space-y-2 text-sm font-semibold">
-                  {f.points.map((p) => <li>✓ {p}</li>)}
-                </ul>
+    <!-- Pita navy: dua format belajar dalam bingkai kuning -->
+    <section class="bg-[#042c60] pb-20 pt-56 text-white">
+      <div class="mx-auto grid max-w-[1300px] gap-8 px-4 sm:px-6 md:grid-cols-2">
+        {formats.map((f, i) => (
+          <figure class="reveal" style={`transition-delay:${i * 120}ms`}>
+            <div class={`rounded-[16px] p-5 sm:p-7 ${i === 0 ? 'bg-[#ffd83d]' : 'bg-[#fff1a8]'}`}>
+              <div class="rounded-[12px] border border-[#042c60]/15 bg-[#fbfdff] text-[#042c60]">
+                <p class={`flex items-center gap-2 rounded-t-[12px] px-5 py-3 text-sm font-bold ${i === 0 ? 'bg-[#fff1a8]' : 'bg-[#d3e7fb]'}`}>{f.title}{i === 1 && <span class="ml-auto rounded-[6px] bg-[#042c60] px-2 py-0.5 font-mono text-[11px] font-normal text-[#ffd83d]">segera</span>}</p>
+                <div class="px-5 pb-5">
+                  <p class="border-b-2 border-dotted border-[#042c60]/30 py-4 text-[17px] leading-relaxed">{f.text}</p>
+                  <ul class="divide-y-2 divide-dotted divide-[#042c60]/30">
+                    {f.points.map((p) => <li class="flex items-center gap-3 py-3 font-semibold"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#042c60] text-xs">✓</span>{p}</li>)}
+                  </ul>
+                </div>
               </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Pita berjalan -->
-    <div class="marquee-wrap overflow-hidden bg-[#042c60] py-3.5" aria-hidden="true">
-      <div class="marquee-track font-display text-[15px] tracking-[.08em] text-[#ffe95c]">
-        {[0, 1].map(() => (
-          <span class="flex shrink-0 items-center">
-            {['Nahwu', 'Shorof', 'Muhadatsah', 'Balaghah', 'Debat Bahasa Arab', 'Olimpiade Alfiyah', 'Baca Kitab Kuning', 'Live via Zoom'].map((w) => (
-              <span class="flex items-center"><span class="px-5">{w}</span><span class="text-[#1cb0f6]">✦</span></span>
-            ))}
-          </span>
+            </div>
+            <figcaption class="mt-4 text-center text-[15px] text-white/85">{i === 0 ? 'Belajar bareng tutor, tiap malam' : 'Belajar sendiri, kapan saja'}</figcaption>
+          </figure>
         ))}
       </div>
-    </div>
+    </section>
 
     <!-- 3 langkah -->
-    <section id="cara-daftar" class="geo bg-[#f4f9ff]">
-      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
-        <h2 class="reveal font-display text-center text-[40px] sm:text-[54px]">Pilih kelas. Bayar.<br />
-          <span class="relative inline-block">Langsung belajar.
-            <svg class="absolute -bottom-3 left-0 w-full" height="12" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 80 2, 220 2, 297 8" fill="none" stroke="#042c60" stroke-width="4" stroke-linecap="round"/></svg>
-          </span>
-        </h2>
-        <div class="mt-12 grid gap-6 md:grid-cols-3">
+    <section id="cara-daftar">
+      <div class="mx-auto max-w-[1300px] px-4 py-24 text-center sm:px-6">
+        <p class="reveal mono-badge">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span>
+          <span>tiga langkah, tanpa ribet</span>
+        </p>
+        <h2 class="reveal font-display mt-8 text-[40px] sm:text-[60px]">Pilih kelas. Bayar. <span class="hl-sky">Langsung belajar.</span></h2>
+        <div class="mt-14 grid gap-6 text-left md:grid-cols-3">
           {steps.map((s, i) => (
-            <article class={`reveal lift soft-card rounded-[24px] border border-[#042c60]/10 p-7 ${i === 0 ? 'bg-[#fff3b0]' : 'bg-white'}`} style={`transition-delay:${i * 120}ms`}>
-              <p class="font-display text-4xl text-[#1cb0f6]">0{i + 1}</p>
-              <h3 class="mt-4 text-xl font-bold">{s.title}</h3>
-              <p class="mt-2 leading-relaxed text-[#47617f]">{s.text}</p>
+            <article class="reveal rounded-[14px] border-2 border-dashed border-[#042c60]/30 bg-[#fbfdff] p-7" style={`transition-delay:${i * 120}ms`}>
+              <p class="font-mono text-lg text-[#2b8fe6]">0{i + 1}</p>
+              <h3 class="mt-3 text-2xl font-bold">{s.title}</h3>
+              <p class="mt-2 text-[17px] leading-relaxed text-[#47617f]">{s.text}</p>
             </article>
           ))}
         </div>
@@ -158,160 +174,148 @@ const catalogClasses = kelasData.map(({ slug, title, category, categories, level
     </section>
 
     <!-- Katalog -->
-    <section id="kelas" class="bg-white">
-      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
-        <h2 class="reveal font-display text-center text-[40px] sm:text-[54px]">Kelas <span class="hl">Santri Pedia</span></h2>
-        <p class="mx-auto mt-4 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Empat kelas yang berjalan di Santri Pedia. Saring berdasarkan bidang atau formatnya.</p>
+    <section id="kelas" class="border-y-2 border-dashed border-[#042c60]/15 bg-[#d3e7fb]/45">
+      <div class="mx-auto max-w-[1300px] px-4 py-20 sm:px-6">
+        <h2 class="reveal font-display text-center text-[40px] sm:text-[60px]">Kelas <span class="hl">Santri Pedia</span></h2>
+        <p class="mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Empat kelas yang berjalan di Santri Pedia. Saring berdasarkan bidang atau formatnya.</p>
         <div class="reveal mt-10">
           <CatalogFilter client:visible classes={catalogClasses} />
         </div>
       </div>
     </section>
 
-    <!-- Fitur selang-seling -->
-    <section class="geo bg-[#f4f9ff]">
-      <div class="mx-auto max-w-[1300px] space-y-20 px-4 py-16 sm:px-6 lg:py-24">
-        {features.map((f, i) => (
-          <div class={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
-            <div class={i % 2 === 1 ? 'reveal-r' : 'reveal-l'}>
-              <h2 class="font-display text-[38px] sm:text-[48px]">{f.title}</h2>
-              <p class="mt-4 max-w-lg text-lg leading-relaxed text-[#47617f]">{f.text}</p>
+    <!-- Fitur: teks kiri, mockup berbingkai kanan, dipisah garis titik -->
+    <section>
+      <div class="mx-auto max-w-[1300px] px-4 pt-24 sm:px-6">
+        <h2 class="reveal font-display text-center text-[40px] sm:text-[60px]">Belajar yang <span class="hl">tidak tercecer.</span></h2>
+        <p class="mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Live, rekaman, modul, sampai sertifikat tersimpan rapi dalam satu akun peserta.</p>
+        <div class="mt-16 divide-y-2 divide-dotted divide-[#042c60]/25">
+          {features.map((f, i) => (
+            <div class="grid items-start gap-10 py-14 lg:grid-cols-2">
+              <div class="reveal-l lg:sticky lg:top-32">
+                <h3 class="text-[30px] font-bold leading-tight sm:text-[34px]">{f.title}</h3>
+                <p class="mt-4 max-w-lg text-lg leading-relaxed text-[#47617f]">{f.text}</p>
+              </div>
+              <div class={`reveal-r rounded-[16px] p-5 sm:p-7 ${frames[i % 2]}`}>
+                <div class="rounded-[12px] border border-[#042c60]/15 bg-[#fbfdff] p-5">
+                  {f.mock === 'rekaman' && (
+                    <ul class="divide-y-2 divide-dotted divide-[#042c60]/25">
+                      {['Nahwu Dasar, Sesi 1', 'Shorof Bab 1, Rekaman Zoom', 'Muhadatsah, Praktik Dialog'].map((v) => (
+                        <li class="flex items-center gap-3 py-3">
+                          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-sm text-[#ffd83d]">▶</span>
+                          <span class="font-semibold">{v}</span>
+                          <span class="ml-auto font-mono text-xs text-[#47617f]">tersimpan</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {f.mock === 'modul' && (
+                    <ul class="divide-y-2 divide-dotted divide-[#042c60]/25">
+                      {['Modul Nahwu, Bab Kalam', 'Modul Shorof, Tabel Tashrif', 'Rekap Belajar Pekan Ini'].map((v) => (
+                        <li class="flex items-center gap-3 py-3">
+                          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border-2 border-[#042c60] font-mono text-[11px]">PDF</span>
+                          <span class="font-semibold">{v}</span>
+                          <span class="ml-auto rounded-[6px] bg-[#042c60] px-2.5 py-1 text-xs font-bold text-[#ffd83d]">Unduh</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {f.mock === 'progres' && (
+                    <div class="space-y-4">
+                      {[['Kurikulum Nahwu Shorof', '75%'], ['Latihan & Kuis', '60%'], ['Praktik Muhadatsah', '50%']].map(([label, pct]) => (
+                        <div>
+                          <div class="flex justify-between text-sm font-bold"><span>{label}</span><span class="font-mono font-normal">{pct}</span></div>
+                          <div class="mt-1.5 h-3 rounded-full bg-[#d3e7fb]"><div class="grow-bar h-3 rounded-full bg-[#2b8fe6]" style={`--w:${pct}`}></div></div>
+                        </div>
+                      ))}
+                      <p class="border-t-2 border-dotted border-[#042c60]/25 pt-4 text-sm font-bold">Target pekan ini: selesaikan Bab I'rab</p>
+                    </div>
+                  )}
+                  {f.mock === 'sertifikat' && (
+                    <div class="relative border-2 border-[#c9a227] bg-[#fffdf4] px-5 py-6 text-center sm:px-8">
+                      <span class="absolute right-3 top-3 rounded-[6px] bg-[#042c60] px-2 py-0.5 font-mono text-[10px] text-[#ffd83d]">contoh</span>
+                      <img src="/images/logo.png" alt="Logo Santri Pedia" class="mx-auto h-14 w-14 rounded-full object-contain" />
+                      <p class="mt-2 text-[13px] font-bold uppercase tracking-[.22em]">Santri Pedia</p>
+                      <p class="font-display mt-4 text-[30px] tracking-[.12em]">SERTIFIKAT</p>
+                      <p class="mt-4 text-xs font-medium text-[#47617f]">Diberikan kepada</p>
+                      <p class="mx-auto mt-1 w-fit border-b-2 border-[#c9a227] px-4 pb-1 text-[20px] font-bold">Nama Peserta</p>
+                      <p class="mx-auto mt-3 max-w-sm text-[12.5px] leading-relaxed text-[#47617f]">Telah menyelesaikan <strong class="text-[#042c60]">Kelas Nahwu Shorof</strong> pada Kursus Mahir Bahasa Arab (8 pertemuan).</p>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-            <div class={`soft-card rounded-[24px] border border-[#042c60]/10 bg-white p-6 ${i % 2 === 1 ? 'reveal-l' : 'reveal-r'}`} style="transition-delay:120ms">
-              {f.mock === 'rekaman' && (
-                <div class="space-y-3">
-                  {['Nahwu Dasar — Sesi 1.mp4', 'Shorof Bab 1 — Rekaman Zoom', 'Muhadatsah — Praktik Dialog'].map((v) => (
-                    <div class="flex items-center gap-3 rounded-[14px] bg-[#edf5ff] px-4 py-3">
-                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-sm text-[#ffe95c]">▶</span>
-                      <span class="text-sm font-bold">{v}</span>
-                      <span class="ml-auto text-xs font-bold text-[#0b7ab8]">Tersimpan ✓</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {f.mock === 'modul' && (
-                <div class="space-y-3">
-                  {['Modul Nahwu — Bab Kalam (PDF)', 'Modul Shorof — Tabel Tashrif (PDF)', 'Rekap Belajar — Pekan Ini (PDF)'].map((v) => (
-                    <div class="flex items-center gap-3 rounded-[14px] bg-[#fff3b0]/70 px-4 py-3">
-                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#ffe95c] text-sm font-bold">PDF</span>
-                      <span class="text-sm font-bold">{v}</span>
-                      <span class="ml-auto text-xs font-bold text-[#0b7ab8]">Unduh</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {f.mock === 'progres' && (
-                <div class="space-y-4">
-                  {[['Kurikulum Nahwu Shorof', '75%'], ['Latihan & Kuis', '60%'], ['Praktik Muhadatsah', '50%']].map(([label, pct]) => (
-                    <div>
-                      <div class="flex justify-between text-sm font-bold"><span>{label}</span><span>{pct}</span></div>
-                      <div class="mt-1.5 h-3 rounded-full bg-[#edf5ff]"><div class="grow-bar h-3 rounded-full bg-[#1cb0f6]" style={`--w:${pct}`}></div></div>
-                    </div>
-                  ))}
-                  <p class="rounded-[14px] bg-[#dff7ec] px-4 py-3 text-sm font-bold">Target pekan ini: selesaikan Bab I'rab ✓</p>
-                </div>
-              )}
-              {f.mock === 'sertifikat' && (
-                <div class="relative overflow-hidden rounded-[10px] bg-[#fffdf4] p-2 shadow-[inset_0_0_0_2px_#c9a227,0_10px_24px_-14px_rgba(4,44,96,.4)]">
-                  <span class="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#042c60] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffe95c]">Contoh</span>
-                  <div class="relative border border-[#c9a227]/70 px-5 py-6 text-center sm:px-8">
-                    <span class="pointer-events-none absolute left-2 top-2 h-5 w-5 border-l-2 border-t-2 border-[#042c60]/50"></span>
-                    <span class="pointer-events-none absolute right-2 top-2 h-5 w-5 border-r-2 border-t-2 border-[#042c60]/50"></span>
-                    <span class="pointer-events-none absolute bottom-2 left-2 h-5 w-5 border-b-2 border-l-2 border-[#042c60]/50"></span>
-                    <span class="pointer-events-none absolute bottom-2 right-2 h-5 w-5 border-b-2 border-r-2 border-[#042c60]/50"></span>
-                    <img src="/images/logo.png" alt="Logo Santri Pedia" class="mx-auto h-14 w-14 rounded-full object-contain" />
-                    <p class="mt-2 text-[13px] font-bold uppercase tracking-[.22em] text-[#042c60]">Santri Pedia</p>
-                    <p class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#47617f]">Media Pembelajaran Pesantren</p>
-                    <p class="font-display mt-4 text-[30px] tracking-[.12em] text-[#042c60]">SERTIFIKAT</p>
-                    <p class="mt-1 text-[11px] font-semibold text-[#47617f]">Nomor: SP/NS/XII/2026/001</p>
-                    <p class="mt-4 text-xs font-medium text-[#47617f]">Diberikan kepada</p>
-                    <p class="mx-auto mt-1 w-fit border-b-2 border-[#c9a227] px-4 pb-1 font-display text-[22px] text-[#042c60]">Ahmad Fauzi Ramadhan</p>
-                    <p class="mx-auto mt-3 max-w-sm text-[12.5px] leading-relaxed text-[#47617f]">Telah menyelesaikan <strong class="text-[#042c60]">Kelas Nahwu Shorof</strong> pada Kursus Mahir Bahasa Arab (8 pertemuan) dengan hasil <strong class="text-[#042c60]">Sangat Baik</strong>.</p>
-                    <div class="mt-6 flex items-end justify-between text-left">
-                      <div class="text-[11px] font-medium leading-relaxed text-[#47617f]">
-                        <p>Majalengka, 4 Desember 2026</p>
-                        <svg class="mt-1 h-8 w-28 text-[#042c60]" viewBox="0 0 120 32" fill="none" aria-hidden="true"><path d="M4 24 C 22 6, 34 30, 52 14 S 84 8, 96 20 M78 26 C 90 24, 104 22, 116 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                        <p class="border-t border-[#042c60]/30 pt-1 font-bold text-[#042c60]">Tutor Santri Pedia</p>
-                      </div>
-                      <div class="relative mr-1 flex h-16 w-16 shrink-0 items-center justify-center">
-                        <span class="absolute inset-0 rounded-full bg-[#c9a227] shadow-[0_6px_14px_-6px_rgba(201,162,39,.8)]"></span>
-                        <span class="absolute inset-[5px] rounded-full border-2 border-dashed border-[#fffdf4]/80"></span>
-                        <span class="relative text-center text-[8px] font-bold uppercase leading-tight tracking-wider text-white">Santri<br />Pedia</span>
-                        <span class="absolute -bottom-3 left-1/2 h-5 w-2.5 -translate-x-[14px] rotate-[16deg] bg-[#b3543f]"></span>
-                        <span class="absolute -bottom-3 left-1/2 h-5 w-2.5 translate-x-[4px] rotate-[-16deg] bg-[#042c60]"></span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Section gelap tunggal: platform -->
-    <section class="bg-[#042c60] text-white">
-      <div class="reveal mx-auto max-w-[1300px] px-4 py-16 text-center sm:px-6">
-        <h2 class="font-display text-[38px] sm:text-[48px]">Semua kelasmu,<br />satu akun.</h2>
-        <p class="mx-auto mt-4 max-w-xl leading-relaxed text-white/80">Live, rekaman, modul, sampai sertifikat tersimpan rapi dalam satu dashboard peserta.</p>
-        <p class="mt-10 text-sm font-bold uppercase tracking-[.18em] text-white/60">Belajar lewat</p>
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
-          {platforms.map((p) => <span class="rounded-full border border-white/40 px-5 py-2.5 text-sm font-bold">{p}</span>)}
-        </div>
-      </div>
-    </section>
-
-    <!-- Jadwal -->
-    <section id="jadwal" class="geo bg-[#f4f9ff]">
-      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
-        <h2 class="reveal font-display text-center text-[40px] sm:text-[54px]">Ambil <span class="hl">jadwalmu</span></h2>
-        <p class="mx-auto mt-4 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Kelas live berjalan malam hari, 19.30–20.30 WIB — selesai belajar, tidak mengganggu aktivitas siangmu.</p>
-        <div class="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
-          {jadwalData.map((j, i) => (
-            <article class="reveal lift soft-card rounded-[24px] border border-[#042c60]/10 bg-white p-7 text-center" style={`transition-delay:${i * 120}ms`}>
-              <p class="text-sm font-bold uppercase tracking-wider text-[#0b7ab8]">{j.kelas}</p>
-              <p class="font-display mt-3 text-3xl">{j.hari}</p>
-              <p class="mt-2 text-lg font-semibold text-[#47617f]">Pukul {j.jam} · via Zoom</p>
-              <a href={`/kelas/${j.slug}`} class="mt-6 inline-flex min-h-[48px] items-center rounded-full bg-[#042c60] px-7 text-sm font-bold text-[#ffe95c]">Daftar Batch Ini</a>
-            </article>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- Testimoni -->
-    <section class="bg-white">
-      <div class="mx-auto max-w-[1300px] px-4 py-16 sm:px-6 lg:py-20">
-        <h2 class="reveal font-display text-center text-[40px] sm:text-[54px]">Kata peserta</h2>
-        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Platform -->
+    <section class="border-t-2 border-dotted border-[#042c60]/25">
+      <div class="reveal mx-auto max-w-[1300px] px-4 py-16 text-center sm:px-6">
+        <p class="text-lg text-[#47617f]">Semua jalur belajar tersambung ke satu akun, peserta tidak perlu memasang aplikasi baru.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-x-10 gap-y-3 text-xl font-bold">
+          {platforms.map((p) => <span>{p}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Jadwal -->
+    <section id="jadwal" class="bg-[#d3e7fb]/45">
+      <div class="mx-auto max-w-[1300px] px-4 py-24 sm:px-6">
+        <h2 class="reveal font-display text-center text-[40px] sm:text-[60px]">Ambil <span class="hl">jadwalmu.</span></h2>
+        <p class="mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed text-[#47617f]">Kelas live berjalan malam hari, 19.30–20.30 WIB. Selesai belajar, aktivitas siangmu tetap jalan.</p>
+        <div class="reveal mx-auto mt-12 max-w-3xl rounded-[16px] border-2 border-[#8cc6f5] bg-[#fbfdff] p-4 sm:p-6">
+          <ul class="rounded-[12px] border-2 border-dashed border-[#042c60]/25 px-4">
+            {jadwalData.map((j) => (
+              <li class="flex flex-wrap items-center gap-4 border-b-2 border-dotted border-[#042c60]/25 py-5 last:border-b-0">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#042c60]"></span>
+                <div>
+                  <p class="text-lg font-bold">{j.kelas}</p>
+                  <p class="text-sm text-[#47617f]">{j.hari} · {j.jam} · via Zoom</p>
+                </div>
+                <a href={`/kelas/${j.slug}`} class="ml-auto inline-flex min-h-[44px] items-center rounded-[8px] bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] transition hover:bg-[#032244]">Daftar Batch Ini</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimoni: kartu tempel berwarna -->
+    <section>
+      <div class="mx-auto max-w-[1300px] px-4 py-24 sm:px-6">
+        <h2 class="reveal font-display text-center text-[40px] sm:text-[60px]">Kata <span class="hl-sky">peserta.</span></h2>
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((t, i) => (
-            <figure class="reveal lift rounded-[20px] border border-[#042c60]/10 p-6" style={`background:${t.pastel};transition-delay:${i * 100}ms`}>
-              <blockquote class="leading-relaxed">“{t.text}”</blockquote>
-              <figcaption class="mt-4 text-sm font-bold">{t.name}<span class="block font-medium text-[#47617f]">{t.city}</span></figcaption>
+            <figure class={`reveal rounded-[14px] border border-[#042c60]/15 p-6 ${i % 2 ? 'lg:translate-y-6 rotate-[.6deg]' : '-rotate-[.6deg]'}`} style={`background:${t.pastel};transition-delay:${i * 100}ms`}>
+              <blockquote class="text-[17px] leading-relaxed">“{t.text}”</blockquote>
+              <figcaption class="mt-5 border-t-2 border-dotted border-[#042c60]/25 pt-3 text-sm font-bold">{t.name}<span class="block font-mono text-xs font-normal text-[#47617f]">{t.city}</span></figcaption>
             </figure>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="geo bg-[#f4f9ff]">
-      <div class="mx-auto max-w-[900px] px-4 py-16 sm:px-6 lg:py-20">
-        <h2 class="reveal font-display text-[40px] sm:text-[54px]">Questions</h2>
-        <div class="reveal mt-8">
+    <!-- FAQ: judul kiri, akordion kanan -->
+    <section id="faq" class="border-t-2 border-dotted border-[#042c60]/25">
+      <div class="mx-auto grid max-w-[1300px] gap-10 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
+        <div class="reveal">
+          <h2 class="font-display text-[40px] sm:text-[56px]">Pertanyaan<br />yang sering <span class="hl">muncul.</span></h2>
+          <p class="mt-5 max-w-sm text-lg leading-relaxed text-[#47617f]">Belum terjawab? Tanya langsung lewat <a href={WA} target="_blank" rel="noopener" class="font-semibold text-[#042c60] underline underline-offset-4">WhatsApp</a>.</p>
+        </div>
+        <div class="reveal">
           <FaqAccordion client:visible items={faqData} />
         </div>
       </div>
     </section>
 
-    <!-- CTA akhir -->
-    <section class="bg-[#f4f9ff] px-4 pb-20 sm:px-6">
-      <div class="reveal relative mx-auto max-w-[1300px] overflow-hidden rounded-[32px] bg-[#ddf4ff] px-6 py-16 text-center">
-        <p class="anim-float-slow font-arab-display absolute -top-4 right-8 text-[130px] font-black leading-none text-[#042c60]/[0.09]" lang="ar" dir="rtl" aria-hidden="true">العربية</p>
-        <h2 class="font-display relative text-[38px] sm:text-[52px]">Perjalanan Bahasa Arabmu,<br />dimulai malam ini.</h2>
-        <p class="relative mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[#47617f]">Pilih kelasnya, daftar lewat WhatsApp, dan ikut sesi live pertamamu pekan ini.</p>
-        <a href={WA} target="_blank" rel="noopener" class="relative mt-8 inline-flex min-h-[56px] items-center rounded-full bg-[#042c60] px-9 text-base font-bold text-[#ffe95c] transition hover:bg-[#032244]">Daftar Sekarang</a>
+    <!-- CTA akhir di pita navy -->
+    <section class="bg-[#042c60] px-4 py-24 text-center text-white sm:px-6">
+      <div class="reveal mx-auto max-w-4xl">
+        <h2 class="font-display text-[40px] sm:text-[64px]">Perjalanan Bahasa Arabmu, <span class="hl text-[#042c60]">dimulai malam ini.</span></h2>
+        <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/85">Pilih kelasnya, daftar lewat WhatsApp, dan ikut sesi live pertamamu pekan ini.</p>
+        <a href={WA} target="_blank" rel="noopener" class="mt-9 inline-flex min-h-[58px] items-center rounded-[10px] bg-[#ffd83d] px-10 text-lg font-bold text-[#042c60] transition hover:bg-[#ffe36e]">Daftar Sekarang</a>
       </div>
     </section>
   </main>

@@ -1,11 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@700;900&display=swap');
 @import "tailwindcss";
 
-/* Santri Pedia — Say Briefly (Refero) disesuaikan warna IG @santri_pedia.id:
-   navy #042C60 = ink/CTA, kertas biru muda #F4F9FF, stabilo #FFE95C, biru #1CB0F6 sekunder. */
+/* Santri Pedia — struktur Say Briefly (Refero), warna dari poster IG @santri_pedia.id + logo:
+   navy #042C60 = ink/CTA/pita gelap, langit poster #D3E7FB = kanvas hero, kuning logo #FFD83D = stabilo & bingkai,
+   biru cincin logo #2B8FE6 = aksen kedua. */
 @theme {
   --font-sans: "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
   --font-display: "Bricolage Grotesque", "Inter", sans-serif;
+  --color-sky: #d3e7fb;
+  --color-sun: #ffd83d;
+  --color-ring: #2b8fe6;
   --font-arab: "Amiri", serif;
   --color-navy: #042c60;
   --color-navydeep: #032244;
@@ -33,13 +38,18 @@
 .font-arab-display { font-family: "Cairo", "Amiri", sans-serif; }
 
 /* Wash stabilo kuning di belakang satu kata headline */
-.hl {
+.hl, .hl-sky {
   display: inline-block;
-  background: var(--color-hl);
+  background: var(--color-sun);
   padding: 0 .12em;
-  border-radius: .08em;
+  border-radius: .14em .05em .18em .06em;
   transform: rotate(-1.2deg);
 }
+.hl-sky { background: #8cc6f5; transform: rotate(1deg); }
+/* Badge mono ala Say Briefly: kotak ikon navy + strip stabilo */
+.mono-badge { display: inline-flex; align-items: stretch; font-family: var(--font-mono); font-size: 14px; }
+.mono-badge > :first-child { display: flex; align-items: center; justify-content: center; width: 38px; background: #042c60; color: var(--color-sun); border-radius: 4px 0 0 4px; }
+.mono-badge > :last-child { display: flex; align-items: center; padding: 8px 16px; background: var(--color-sun); border-radius: 0 6px 6px 0; clip-path: polygon(0 4%, 100% 0, 99% 96%, 0 100%); }
 .hl-price {
   background: linear-gradient(transparent 55%, var(--color-hl) 55%, var(--color-hl) 92%, transparent 92%);
   padding: 0 .1em;
@@ -131,3 +141,6 @@ html.js .in .grow-bar { width: var(--w) !important; }
   html.js .grow-bar { width: var(--w) !important; transition: none; }
   .marquee-track { animation: none; }
 }
+
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
