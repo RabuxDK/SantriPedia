@@ -1,0 +1,10 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import StudentPortal from '../components/portal/StudentPortal';
+---
+<PortalLayout
+  title="Dashboard Peserta | Santri Pedia"
+  description="Portal peserta Santri Pedia: akses kelas berbayar, video pembelajaran YouTube, progres belajar, e-sertifikat otomatis, riwayat transaksi, dan profil akun."
+>
+  <StudentPortal client:load />
+</PortalLayout>

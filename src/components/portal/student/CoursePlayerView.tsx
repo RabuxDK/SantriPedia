@@ -1,0 +1,251 @@
+import { useEffect, useState } from 'react';
+import { formatRupiah } from '../../../lib/certificate';
+import { getCourseProgress, hasPaidCourseAccess } from '../../../services/portalApi';
+import type { IssuedCertificate, PortalCourse, PortalStoreState } from '../../../types/portal';
+import { PortalIcons } from '../PortalIcons';
+import YouTubeLessonPlayer from '../YouTubeLessonPlayer';
+
+interface CoursePlayerViewProps {
+  state: PortalStoreState;
+  userId: string;
+  course: PortalCourse;
+  onBack: () => void;
+  onToggleWatched: (courseId: string, videoId: string, forceWatched?: boolean) => void;
+  onOpenCertificate: (cert: IssuedCertificate) => void;
+  onGoTransactions: () => void;
+}
+
+export default function CoursePlayerView({
+  state,
+  userId,
+  course,
+  onBack,
+  onToggleWatched,
+  onOpenCertificate,
+  onGoTransactions,
+}: CoursePlayerViewProps) {
+  const paid = hasPaidCourseAccess(state, userId, course.id);
+  const enrollment = state.enrollments.find((e) => e.userId === userId && e.courseId === course.id);
+  const progress = getCourseProgress(course, enrollment);
+  const certificate = state.certificates.find((c) => c.userId === userId && c.courseId === course.id);
+
+  const [activeVideoId, setActiveVideoId] = useState<string>(() => {
+    if (enrollment?.lastWatchedVideoId && course.videos.some((v) => v.id === enrollment.lastWatchedVideoId)) {
+      return enrollment.lastWatchedVideoId;
+    }
+    const firstUnwatched = course.videos.find((v) => !enrollment?.watchedVideoIds.includes(v.id));
+    return firstUnwatched?.id ?? course.videos[0]?.id ?? '';
+  });
+
+  useEffect(() => {
+    if (!course.videos.some((v) => v.id === activeVideoId)) {
+      setActiveVideoId(course.videos[0]?.id ?? '');
+    }
+  }, [course.videos, activeVideoId]);
+
+  const activeVideo = course.videos.find((v) => v.id === activeVideoId) ?? course.videos[0] ?? null;
+  const activeWatched = activeVideo ? Boolean(enrollment?.watchedVideoIds.includes(activeVideo.id)) : false;
+
+  if (!paid) {
+    return (
+      <div className="space-y-5">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#7a92ad]/70 bg-white px-4 text-sm font-bold text-[#042c60] hover:bg-[#edf5ff]"
+        >
+          {PortalIcons.arrowLeft({ className: 'h-4 w-4' })}
+          <span>Kembali ke Kelas Saya</span>
+        </button>
+
+        <div className="mx-auto max-w-xl rounded-[24px] border border-[#042c60]/12 bg-white p-7 text-center sm:p-9">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#edf5ff] text-[#042c60]">
+            {PortalIcons.lock({ className: 'h-7 w-7' })}
+          </span>
+          <h2 className="font-display mt-4 text-2xl text-[#042c60]">Akses Video Terkunci</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#47617f]">
+            Materi video <strong>{course.title}</strong> ({formatRupiah(course.price)}) hanya dapat dibuka oleh peserta dengan status pembayaran <strong>Berhasil</strong>.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={onGoTransactions}
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+            >
+              Cek Riwayat Transaksi
+            </button>
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full border-2 border-[#042c60]/25 bg-white px-6 text-sm font-bold text-[#042c60] hover:bg-[#edf5ff]"
+            >
+              Pilih Kelas Lain
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#7a92ad]/70 bg-white px-4 text-sm font-bold text-[#042c60] hover:bg-[#edf5ff]"
+        >
+          {PortalIcons.arrowLeft({ className: 'h-4 w-4' })}
+          <span>Kembali ke Kelas Saya</span>
+        </button>
+
+        <div className="flex items-center gap-3 rounded-full border border-[#042c60]/12 bg-white px-4 py-2 text-xs font-bold text-[#042c60]">
+          <span>
+            Progres: {progress.watchedCount}/{progress.totalCount} video ({progress.percent}%)
+          </span>
+          <div className="h-2 w-24 overflow-hidden rounded-full bg-[#edf5ff]" aria-hidden="true">
+            <div
+              className={`h-full rounded-full ${progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#0b7ab8]'}`}
+              style={{ width: `${progress.percent}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {progress.percent === 100 && certificate && (
+        <div
+          role="status"
+          className="flex flex-col items-start justify-between gap-4 rounded-[20px] border border-[#0e603b]/25 bg-[#dff7ec] p-5 sm:flex-row sm:items-center"
+        >
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0e603b] text-white">
+              {PortalIcons.award({ className: 'h-5 w-5' })}
+            </span>
+            <div>
+              <p className="text-base font-bold text-[#0e603b]">Progres 100% tercapai dan E-Sertifikat telah terbit</p>
+              <p className="mt-0.5 text-sm font-medium text-[#042c60]">
+                Nomor sertifikat {certificate.certificateNumber} sudah siap dilihat dan diunduh dalam format PNG atau PDF.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenCertificate(certificate)}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+          >
+            {PortalIcons.download({ className: 'h-4 w-4' })}
+            <span>Lihat & Unduh Sertifikat</span>
+          </button>
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+        <div className="min-w-0 space-y-5">
+          <YouTubeLessonPlayer
+            video={activeVideo}
+            playlistUrl={course.youtubePlaylistUrl}
+            isWatched={activeWatched}
+            onToggleWatched={(force) => {
+              if (activeVideo) onToggleWatched(course.id, activeVideo.id, force);
+            }}
+          />
+
+          <div className="rounded-[20px] border border-[#042c60]/12 bg-white p-5">
+            <h3 className="text-base font-bold text-[#042c60]">Tentang {course.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#47617f]">{course.description}</p>
+            {course.youtubePlaylistUrl && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#042c60]/18 pt-4 text-xs font-semibold text-[#47617f]">
+                <span>Tautan playlist YouTube kelas:</span>
+                <a
+                  href={course.youtubePlaylistUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#0b5e8a] underline underline-offset-2"
+                >
+                  <span>Buka Playlist di YouTube</span>
+                  {PortalIcons.external({ className: 'h-3.5 w-3.5' })}
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside aria-label="Daftar materi video" className="min-w-0 rounded-[20px] border border-[#042c60]/12 bg-white p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-dashed border-[#042c60]/18 pb-3">
+            <h3 className="text-base font-bold text-[#042c60]">Daftar Video Materi</h3>
+            <span className="text-xs font-bold text-[#0b5e8a]">
+              {progress.watchedCount}/{progress.totalCount} selesai
+            </span>
+          </div>
+
+          {course.videos.length === 0 ? (
+            <p className="py-8 text-center text-sm text-[#47617f]">
+              Belum ada video terdaftar untuk kelas ini. Admin dapat menambahkannya di menu Kelola Kelas.
+            </p>
+          ) : (
+            <ol className="mt-3 space-y-2">
+              {course.videos.map((video, index) => {
+                const watched = Boolean(enrollment?.watchedVideoIds.includes(video.id));
+                const current = activeVideo?.id === video.id;
+                return (
+                  <li key={video.id}>
+                    <div
+                      className={`flex items-stretch gap-2 rounded-[14px] border p-2 transition-colors ${
+                        current
+                          ? 'border-[#042c60] bg-[#edf5ff]'
+                          : 'border-[#042c60]/10 bg-white hover:bg-[#f4f9ff]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setActiveVideoId(video.id)}
+                        aria-current={current ? 'true' : undefined}
+                        className="flex min-h-[44px] min-w-0 flex-1 items-start gap-3 px-2 py-1.5 text-left"
+                      >
+                        <span
+                          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                            watched
+                              ? 'bg-[#dff7ec] text-[#0e603b]'
+                              : current
+                                ? 'bg-[#042c60] text-[#ffe95c]'
+                                : 'bg-[#f4f9ff] text-[#47617f]'
+                          }`}
+                        >
+                          {watched ? PortalIcons.checkCircle({ className: 'h-4 w-4' }) : index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold leading-snug text-[#042c60]">{video.title}</span>
+                          <span className="mt-0.5 block text-xs font-medium text-[#47617f]">
+                            {video.durationLabel} · {watched ? 'Selesai ditonton' : 'Belum selesai'}
+                          </span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleWatched(course.id, video.id)}
+                        aria-label={
+                          watched
+                            ? `Tandai ${video.title} belum selesai`
+                            : `Tandai ${video.title} selesai ditonton`
+                        }
+                        aria-pressed={watched}
+                        className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[10px] border transition-colors ${
+                          watched
+                            ? 'border-[#0e603b]/30 bg-[#dff7ec] text-[#0e603b] hover:bg-[#c8efdc]'
+                            : 'border-[#7a92ad]/60 bg-white text-[#47617f] hover:border-[#042c60] hover:text-[#042c60]'
+                        }`}
+                      >
+                        {PortalIcons.checkCircle({ className: 'h-5 w-5' })}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

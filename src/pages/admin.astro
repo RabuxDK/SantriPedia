@@ -1,0 +1,10 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import AdminPortal from '../components/portal/AdminPortal';
+---
+<PortalLayout
+  title="Dashboard Admin | Santri Pedia"
+  description="Portal admin Santri Pedia: ringkasan pemasukan, kelola kelas dan playlist video YouTube, kelola peserta, kelola transaksi payment gateway, dan pantau sertifikat terbit."
+>
+  <AdminPortal client:load />
+</PortalLayout>
