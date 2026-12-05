@@ -1,0 +1,30 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/favicon.png" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+</head>
+<body class="min-h-dvh bg-[#f4f9ff] font-sans text-[#042c60] antialiased">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#042c60] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-[#ffe95c]"
+  >
+    Lewati ke konten utama
+  </a>
+  <slot />
+</body>
+</html>
