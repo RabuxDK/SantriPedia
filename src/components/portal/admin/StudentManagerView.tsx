@@ -84,23 +84,23 @@ export default function StudentManagerView({ state, onGrantCourse }: StudentMana
                   {ownedCourses.length === 0 ? (
                     <p className="mt-2 text-sm text-[#47617f]">Peserta ini belum memiliki kelas aktif.</p>
                   ) : (
-                    <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                    <div className="no-scrollbar mt-2.5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
                       {ownedCourses.map((course) => {
                         const enr = state.enrollments.find((e) => e.userId === student.id && e.courseId === course.id);
                         const progress = getCourseProgress(course, enr);
                         return (
                           <div
                             key={course.id}
-                            className="rounded-[14px] border border-[#042c60]/10 bg-[#f4f9ff] p-3.5"
+                            className="w-[225px] shrink-0 snap-start rounded-[12px] border border-[#042c60]/10 bg-[#f4f9ff] p-3"
                           >
-                            <div className="flex items-center justify-between gap-2 text-sm font-bold text-[#042c60]">
+                            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#042c60]">
                               <span className="truncate">{course.title}</span>
                               <span className="shrink-0">{progress.percent}%</span>
                             </div>
-                            <p className="mt-0.5 text-xs font-medium text-[#47617f]">
-                              {progress.watchedCount} dari {progress.totalCount} video selesai
+                            <p className="mt-0.5 text-[11px] font-medium text-[#47617f]">
+                              {progress.watchedCount}/{progress.totalCount} video selesai
                             </p>
-                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
+                            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
                               <div
                                 className={`h-full rounded-full ${
                                   progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#0b7ab8]'

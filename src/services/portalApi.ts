@@ -10,6 +10,7 @@ import { generateCertificateNumber } from '../lib/certificate';
 import { parseYouTubeUrl } from '../lib/youtube';
 import type {
   AdminSummaryMetrics,
+  BannerInput,
   CertificateSettings,
   CourseInput,
   EnrollmentRecord,
@@ -22,6 +23,7 @@ import type {
   PortalTransaction,
   PortalUser,
   ProfileUpdateInput,
+  PromoBanner,
   TransactionStatus,
 } from '../types/portal';
 
@@ -59,6 +61,12 @@ function readState(): PortalStoreState {
       const seed = createInitialPortalState();
       window.localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(seed));
       return seed;
+    }
+    if (!Array.isArray(parsed.banners)) {
+      const seed = createInitialPortalState();
+      const migrated = { ...parsed, banners: seed.banners } as PortalStoreState;
+      window.localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
     }
     return parsed as PortalStoreState;
   } catch {
@@ -354,6 +362,26 @@ export function createCheckoutTransaction(
   return { state: next, transaction: trx };
 }
 
+export function createBatchCheckoutTransactions(
+  userId: string,
+  courseIds: string[],
+  paymentMethod: PaymentMethod,
+  initialStatus: TransactionStatus = 'pending',
+): { state: PortalStoreState; transactions: PortalTransaction[] } {
+  const uniqueIds = Array.from(new Set(courseIds));
+  let latestState = readState();
+  const created: PortalTransaction[] = [];
+
+  for (const courseId of uniqueIds) {
+    if (hasPaidCourseAccess(latestState, userId, courseId)) continue;
+    const res = createCheckoutTransaction(userId, courseId, paymentMethod, initialStatus);
+    latestState = res.state;
+    if (res.transaction) created.push(res.transaction);
+  }
+
+  return { state: latestState, transactions: created };
+}
+
 export function updateTransactionStatus(transactionId: string, status: TransactionStatus): PortalStoreState {
   const current = readState();
   const target = current.transactions.find((t) => t.id === transactionId);
@@ -501,6 +529,70 @@ export function deleteCourse(courseId: string): PortalStoreState {
     courses: current.courses.filter((c) => c.id !== courseId),
     enrollments: current.enrollments.filter((e) => e.courseId !== courseId),
   });
+}
+
+export function createBanner(input: BannerInput): PortalStoreState {
+  const current = readState();
+  const nowIso = new Date().toISOString();
+  const maxOrder = current.banners.reduce((max, b) => Math.max(max, b.order), 0);
+  const banner: PromoBanner = {
+    id: createId('bnr'),
+    title: input.title.trim() || 'Banner Promo',
+    imageUrl: input.imageUrl.trim() || '/images/kelas-nahwu.jpg',
+    targetType: input.targetType,
+    targetCourseId: input.targetType === 'course' ? input.targetCourseId : null,
+    externalUrl: input.targetType === 'external' ? input.externalUrl.trim() : '',
+    active: input.active,
+    order: maxOrder + 1,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+  return writeState({
+    ...current,
+    banners: [...current.banners, banner],
+  });
+}
+
+export function updateBanner(bannerId: string, input: BannerInput): PortalStoreState {
+  const current = readState();
+  const nowIso = new Date().toISOString();
+  const nextBanners = current.banners.map((b) =>
+    b.id === bannerId
+      ? {
+          ...b,
+          title: input.title.trim() || b.title,
+          imageUrl: input.imageUrl.trim() || b.imageUrl,
+          targetType: input.targetType,
+          targetCourseId: input.targetType === 'course' ? input.targetCourseId : null,
+          externalUrl: input.targetType === 'external' ? input.externalUrl.trim() : '',
+          active: input.active,
+          updatedAt: nowIso,
+        }
+      : b,
+  );
+  return writeState({ ...current, banners: nextBanners });
+}
+
+export function deleteBanner(bannerId: string): PortalStoreState {
+  const current = readState();
+  const remaining = current.banners
+    .filter((b) => b.id !== bannerId)
+    .sort((a, b) => a.order - b.order)
+    .map((b, idx) => ({ ...b, order: idx + 1 }));
+  return writeState({ ...current, banners: remaining });
+}
+
+export function reorderBanner(bannerId: string, direction: 'up' | 'down'): PortalStoreState {
+  const current = readState();
+  const sorted = [...current.banners].sort((a, b) => a.order - b.order);
+  const idx = sorted.findIndex((b) => b.id === bannerId);
+  if (idx === -1) return current;
+  const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+  if (swapIdx < 0 || swapIdx >= sorted.length) return current;
+  const copy = [...sorted];
+  [copy[idx], copy[swapIdx]] = [copy[swapIdx], copy[idx]];
+  const normalized = copy.map((b, i) => ({ ...b, order: i + 1 }));
+  return writeState({ ...current, banners: normalized });
 }
 
 export function updateCertificateSettings(settings: CertificateSettings): PortalStoreState {

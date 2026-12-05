@@ -111,7 +111,7 @@ export default function YouTubeLessonPlayer({
 
   return (
     <div className="overflow-hidden rounded-[20px] border border-[#042c60]/12 bg-white">
-      <div className="aspect-video w-full bg-[#042c60]">
+      <div className="aspect-video max-h-[72dvh] w-full bg-[#042c60]">
         {embedSrcWithOrigin ? (
           <iframe
             id={iframeId}

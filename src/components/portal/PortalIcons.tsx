@@ -172,4 +172,50 @@ export const PortalIcons = {
       <circle cx="12" cy="12" r="2.8" />
     </Svg>
   ),
+  home: (p?: IconProps) => (
+    <Svg {...p}>
+      <path d="M3.5 10.5 12 3.5l8.5 7" />
+      <path d="M5.5 9.5V20h13V9.5" />
+      <path d="M9.5 20v-6h5v6" />
+    </Svg>
+  ),
+  cart: (p?: IconProps) => (
+    <Svg {...p}>
+      <circle cx="9.5" cy="19.5" r="1.5" />
+      <circle cx="17.5" cy="19.5" r="1.5" />
+      <path d="M3 4.5h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L21 8H6.3" />
+    </Svg>
+  ),
+  chevronDown: (p?: IconProps) => (
+    <Svg {...p}>
+      <path d="m6.5 9.5 5.5 5.5 5.5-5.5" />
+    </Svg>
+  ),
+  chevronLeft: (p?: IconProps) => (
+    <Svg {...p}>
+      <path d="m14.5 6.5-5.5 5.5 5.5 5.5" />
+    </Svg>
+  ),
+  chevronRight: (p?: IconProps) => (
+    <Svg {...p}>
+      <path d="m9.5 6.5 5.5 5.5-5.5 5.5" />
+    </Svg>
+  ),
+  image: (p?: IconProps) => (
+    <Svg {...p}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="10" r="1.5" />
+      <path d="m21 15.5-4.5-4.5-6 6-2.5-2.5L3 19" />
+    </Svg>
+  ),
+  arrowUp: (p?: IconProps) => (
+    <Svg {...p}>
+      <path d="M12 19V5m0 0-5 5m5-5 5 5" />
+    </Svg>
+  ),
+  arrowDown: (p?: IconProps) => (
+    <Svg {...p}>
+      <path d="M12 5v14m0 0-5-5m5 5 5-5" />
+    </Svg>
+  ),
 };

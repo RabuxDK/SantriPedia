@@ -92,7 +92,7 @@ export default function TransactionsView({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-[20px] border border-[#042c60]/12 bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-[20px] border border-[#042c60]/12 bg-white md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#042c60]/12 bg-[#f4f9ff] text-xs font-bold uppercase tracking-wider text-[#47617f]">

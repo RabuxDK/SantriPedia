@@ -139,7 +139,7 @@ export default function CoursePlayerView({
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0 space-y-5">
           <YouTubeLessonPlayer
             video={activeVideo}
@@ -170,7 +170,7 @@ export default function CoursePlayerView({
           </div>
         </div>
 
-        <aside aria-label="Daftar materi video" className="min-w-0 rounded-[20px] border border-[#042c60]/12 bg-white p-4 sm:p-5">
+        <aside aria-label="Daftar materi video" className="min-w-0 rounded-[20px] border border-[#042c60]/12 bg-white p-4 sm:p-5 xl:self-start">
           <div className="flex items-center justify-between gap-2 border-b border-dashed border-[#042c60]/18 pb-3">
             <h3 className="text-base font-bold text-[#042c60]">Daftar Video Materi</h3>
             <span className="text-xs font-bold text-[#0b5e8a]">

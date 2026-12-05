@@ -3,6 +3,7 @@ import { formatRupiah } from '../../../lib/certificate';
 import { isValidYouTubeUrl } from '../../../lib/youtube';
 import { hasPaidCourseAccess } from '../../../services/portalApi';
 import type { CourseFormat, CourseInput, CourseStatus, PortalCourse, PortalStoreState } from '../../../types/portal';
+import HorizontalRail from '../HorizontalRail';
 import { PortalIcons } from '../PortalIcons';
 
 interface CourseManagerViewProps {
@@ -212,81 +213,83 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <HorizontalRail
+          ariaLabel="Daftar Kelas Admin"
+          scrollStep={300}
+          headerLeft={
+            <p className="text-xs font-bold text-[#47617f]">
+              Menampilkan {filtered.length} kelas (geser kanan/kiri untuk melihat seluruh kelas)
+            </p>
+          }
+        >
           {filtered.map((course) => (
             <article
               key={course.id}
-              className="flex flex-col justify-between rounded-[20px] border border-[#042c60]/12 bg-white p-5"
+              className="flex w-[268px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[16px] border border-[#042c60]/12 bg-white sm:w-[290px]"
             >
               <div>
-                <div className="flex items-start gap-4">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#edf5ff]">
                   <img
                     src={course.coverImage}
                     alt={`Sampul ${course.title}`}
-                    width="96"
-                    height="64"
-                    className="h-16 w-24 shrink-0 rounded-[12px] object-cover"
+                    width="580"
+                    height="326"
+                    className="h-full w-full object-cover"
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          course.status === 'published'
-                            ? 'bg-[#dff7ec] text-[#0e603b]'
-                            : 'bg-[#fef3c7] text-[#854d0e]'
-                        }`}
-                      >
-                        {course.status === 'published' ? 'Terbit' : 'Draf'}
-                      </span>
-                      <span className="text-xs font-semibold text-[#47617f]">{course.category}</span>
-                    </div>
-                    <h2 className="mt-1 text-lg font-bold leading-snug text-[#042c60]">{course.title}</h2>
-                    <p className="mt-0.5 text-base font-extrabold text-[#042c60]">{formatRupiah(course.price)}</p>
-                  </div>
+                  <span
+                    className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      course.status === 'published'
+                        ? 'bg-[#dff7ec] text-[#0e603b]'
+                        : 'bg-[#fef3c7] text-[#854d0e]'
+                    }`}
+                  >
+                    {course.status === 'published' ? 'Terbit' : 'Draf'}
+                  </span>
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe95c]">
+                    {course.category}
+                  </span>
                 </div>
 
-                <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#47617f]">{course.description}</p>
+                <div className="p-3.5">
+                  <h2 className="truncate text-[15px] font-bold text-[#042c60]">{course.title}</h2>
+                  <p className="mt-0.5 text-sm font-extrabold text-[#042c60]">{formatRupiah(course.price)}</p>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#47617f]">{course.description}</p>
 
-                <dl className="mt-4 grid grid-cols-2 gap-2 rounded-[14px] bg-[#f4f9ff] p-3 text-xs">
-                  <div>
-                    <dt className="font-medium text-[#47617f]">Jumlah Video</dt>
-                    <dd className="mt-0.5 font-bold text-[#042c60]">{course.videos.length} materi</dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium text-[#47617f]">Peserta Aktif</dt>
-                    <dd className="mt-0.5 font-bold text-[#042c60]">{enrolledStudentCount(course.id)} peserta</dd>
-                  </div>
-                  <div className="col-span-2">
-                    <dt className="font-medium text-[#47617f]">Playlist YouTube</dt>
-                    <dd className="mt-0.5 truncate font-semibold text-[#0b5e8a]">
-                      {course.youtubePlaylistUrl || 'Belum diisi'}
-                    </dd>
-                  </div>
-                </dl>
+                  <dl className="mt-3 grid grid-cols-2 gap-1.5 rounded-[12px] bg-[#f4f9ff] p-2.5 text-[11px]">
+                    <div>
+                      <dt className="font-medium text-[#47617f]">Video</dt>
+                      <dd className="font-bold text-[#042c60]">{course.videos.length} materi</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-[#47617f]">Peserta</dt>
+                      <dd className="font-bold text-[#042c60]">{enrolledStudentCount(course.id)} aktif</dd>
+                    </div>
+                  </dl>
+                </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2.5 border-t border-dashed border-[#042c60]/18 pt-4">
+              <div className="flex gap-2 border-t border-dashed border-[#042c60]/15 px-3.5 py-3">
                 <button
                   type="button"
                   onClick={() => openEdit(course)}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-[#042c60] bg-white px-4 text-sm font-bold text-[#042c60] hover:bg-[#edf5ff]"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#042c60] bg-white px-3 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
                 >
-                  {PortalIcons.edit({ className: 'h-4 w-4' })}
-                  <span>Edit Kelas & Video</span>
+                  {PortalIcons.edit({ className: 'h-3.5 w-3.5' })}
+                  <span>Edit</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeletingCourse(course)}
                   aria-label={`Hapus ${course.title}`}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#991b1b]/40 bg-white px-4 text-sm font-bold text-[#991b1b] hover:bg-[#fee2e2]"
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border border-[#991b1b]/40 bg-white px-3 text-xs font-bold text-[#991b1b] hover:bg-[#fee2e2]"
                 >
-                  {PortalIcons.trash({ className: 'h-4 w-4' })}
+                  {PortalIcons.trash({ className: 'h-3.5 w-3.5' })}
                   <span>Hapus</span>
                 </button>
               </div>
             </article>
           ))}
-        </div>
+        </HorizontalRail>
       )}
 
       {modalOpen && (

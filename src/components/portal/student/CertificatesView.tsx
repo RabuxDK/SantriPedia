@@ -44,7 +44,7 @@ export default function CertificatesView({
             </p>
           </div>
         ) : (
-          <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <div className={`mt-4 grid gap-5 md:grid-cols-2 ${myCerts.length >= 3 ? '2xl:grid-cols-3' : ''}`}>
             {myCerts.map((cert) => (
               <article
                 key={cert.id}

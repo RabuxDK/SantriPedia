@@ -8,6 +8,30 @@ export type CourseFormat = 'Video Eksklusif' | 'Live Zoom + Rekaman';
 
 export type PaymentMethod = 'QRIS' | 'Virtual Account' | 'E-Wallet' | 'Transfer Bank';
 
+export type BannerTargetType = 'course' | 'external';
+
+export interface PromoBanner {
+  id: string;
+  title: string;
+  imageUrl: string;
+  targetType: BannerTargetType;
+  targetCourseId: string | null;
+  externalUrl: string;
+  active: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BannerInput {
+  title: string;
+  imageUrl: string;
+  targetType: BannerTargetType;
+  targetCourseId: string | null;
+  externalUrl: string;
+  active: boolean;
+}
+
 export interface PortalUser {
   id: string;
   name: string;
@@ -101,6 +125,7 @@ export interface PortalStoreState {
   version: number;
   users: PortalUser[];
   courses: PortalCourse[];
+  banners: PromoBanner[];
   transactions: PortalTransaction[];
   enrollments: EnrollmentRecord[];
   certificates: IssuedCertificate[];

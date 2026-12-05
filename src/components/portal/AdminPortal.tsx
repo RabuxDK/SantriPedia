@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react';
 import { DEMO_ADMIN_ID } from '../../data/portalSeed';
 import {
+  createBanner,
   createCourse,
+  deleteBanner,
   deleteCourse,
   getPortalState,
   getSession,
   grantCourseAccessManually,
-  resetPortalDemoData,
+  reorderBanner,
   signInPlaceholder,
   signOutPortal,
   subscribePortalStore,
+  updateBanner,
   updateCertificateSettings,
   updateCourse,
+  updateStudentProfile,
   updateTransactionStatus,
 } from '../../services/portalApi';
 import type {
+  BannerInput,
   CertificateSettings,
   CourseInput,
   IssuedCertificate,
@@ -25,34 +30,23 @@ import CertificateModal from './CertificateModal';
 import { PortalIcons } from './PortalIcons';
 import PortalShell, { type NavGroup } from './PortalShell';
 import AdminOverviewView from './admin/AdminOverviewView';
+import BannerManagerView from './admin/BannerManagerView';
 import CertificateMonitorView from './admin/CertificateMonitorView';
 import CourseManagerView from './admin/CourseManagerView';
 import StudentManagerView from './admin/StudentManagerView';
 import TransactionManagerView from './admin/TransactionManagerView';
+import ProfileSettingsView from './student/ProfileSettingsView';
 
-type AdminTab = 'overview' | 'courses' | 'students' | 'transactions' | 'certificates';
+type AdminTab = 'overview' | 'banners' | 'courses' | 'students' | 'transactions' | 'certificates' | 'profile';
 
-const TAB_COPY: Record<AdminTab, { title: string; subtitle: string }> = {
-  overview: {
-    title: 'Ringkasan Admin',
-    subtitle: 'Jumlah peserta, jumlah transaksi, total pemasukan, dan tindakan operasional utama.',
-  },
-  courses: {
-    title: 'Kelola Kelas',
-    subtitle: 'Tambah, ubah, dan hapus kelas beserta harga, deskripsi, dan link playlist/video YouTube.',
-  },
-  students: {
-    title: 'Kelola Peserta',
-    subtitle: 'Pantau daftar peserta terdaftar, kelas yang dimiliki, dan progres belajar masing-masing.',
-  },
-  transactions: {
-    title: 'Kelola Transaksi',
-    subtitle: 'Semua pembayaran masuk beserta status berhasil, pending, dan gagal dari payment gateway.',
-  },
-  certificates: {
-    title: 'Pantau Sertifikat Terbit',
-    subtitle: 'Daftar e-sertifikat yang otomatis terbit saat peserta menuntaskan 100% video kelas.',
-  },
+const TAB_TITLES: Record<AdminTab, string> = {
+  overview: 'Ringkasan Admin',
+  banners: 'Kelola Banner',
+  courses: 'Kelola Kelas',
+  students: 'Kelola Peserta',
+  transactions: 'Kelola Transaksi',
+  certificates: 'Sertifikat Terbit',
+  profile: 'Profil & Pengaturan',
 };
 
 export default function AdminPortal() {
@@ -103,12 +97,19 @@ export default function AdminPortal() {
     store.users[0];
 
   const pendingCount = store.transactions.filter((t) => t.status === 'pending').length;
+  const activeBannerCount = (store.banners ?? []).filter((b) => b.active).length;
 
   const navGroups: NavGroup[] = [
     {
       label: 'Operasional',
       items: [
         { id: 'overview', label: 'Ringkasan', icon: PortalIcons.grid({ className: 'h-5 w-5' }) },
+        {
+          id: 'banners',
+          label: 'Kelola Banner',
+          icon: PortalIcons.image({ className: 'h-5 w-5' }),
+          badge: activeBannerCount,
+        },
         {
           id: 'transactions',
           label: 'Kelola Transaksi',
@@ -184,7 +185,31 @@ export default function AdminPortal() {
     setStore(next);
   };
 
-  const pageMeta = TAB_COPY[activeTab];
+  const handleCreateBanner = (input: BannerInput) => {
+    const next = createBanner(input);
+    setStore(next);
+    setToast(`Banner "${input.title}" berhasil ditambahkan.`);
+  };
+
+  const handleUpdateBanner = (bannerId: string, input: BannerInput) => {
+    const next = updateBanner(bannerId, input);
+    setStore(next);
+    setToast(`Perubahan banner "${input.title}" berhasil disimpan.`);
+  };
+
+  const handleDeleteBanner = (bannerId: string) => {
+    const target = (store.banners ?? []).find((b) => b.id === bannerId);
+    const next = deleteBanner(bannerId);
+    setStore(next);
+    setToast(`Banner "${target?.title ?? 'terpilih'}" berhasil dihapus.`);
+  };
+
+  const handleReorderBanner = (bannerId: string, direction: 'up' | 'down') => {
+    const next = reorderBanner(bannerId, direction);
+    setStore(next);
+  };
+
+  const pageTitle = TAB_TITLES[activeTab];
 
   return (
     <>
@@ -197,17 +222,12 @@ export default function AdminPortal() {
         groups={navGroups}
         activeId={activeTab}
         onSelect={(id) => setActiveTab(id as AdminTab)}
-        onResetDemo={() => {
-          const fresh = resetPortalDemoData();
-          setStore(fresh);
-          setToast('Data contoh dikembalikan ke kondisi awal.');
-        }}
+        onEditProfile={() => setActiveTab('profile')}
         onLogout={() => {
           signOutPortal();
           window.location.href = '/login';
         }}
-        pageTitle={pageMeta.title}
-        pageSubtitle={pageMeta.subtitle}
+        pageTitle={pageTitle}
       >
         {toast && (
           <div
@@ -239,6 +259,16 @@ export default function AdminPortal() {
           />
         )}
 
+        {activeTab === 'banners' && (
+          <BannerManagerView
+            state={store}
+            onCreate={handleCreateBanner}
+            onUpdate={handleUpdateBanner}
+            onDelete={handleDeleteBanner}
+            onReorder={handleReorderBanner}
+          />
+        )}
+
         {activeTab === 'courses' && (
           <CourseManagerView
             state={store}
@@ -261,6 +291,17 @@ export default function AdminPortal() {
             state={store}
             onPreview={(cert) => setPreviewCert(cert)}
             onUpdateSettings={handleUpdateCertSettings}
+          />
+        )}
+
+        {activeTab === 'profile' && (
+          <ProfileSettingsView
+            user={adminUser}
+            roleLabel="Admin"
+            onSaveProfile={(input) => {
+              const next = updateStudentProfile(adminUser.id, input);
+              setStore(next);
+            }}
           />
         )}
       </PortalShell>

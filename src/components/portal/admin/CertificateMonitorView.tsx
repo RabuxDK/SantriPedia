@@ -170,7 +170,7 @@ export default function CertificateMonitorView({
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={`grid gap-4 md:grid-cols-2 ${filtered.length >= 3 ? '2xl:grid-cols-3' : ''}`}>
           {filtered.map((cert) => (
             <article
               key={cert.id}

@@ -4,10 +4,15 @@ import { PortalIcons } from '../PortalIcons';
 
 interface ProfileSettingsViewProps {
   user: PortalUser;
+  roleLabel?: string;
   onSaveProfile: (input: ProfileUpdateInput) => void;
 }
 
-export default function ProfileSettingsView({ user, onSaveProfile }: ProfileSettingsViewProps) {
+export default function ProfileSettingsView({
+  user,
+  roleLabel = 'Peserta',
+  onSaveProfile,
+}: ProfileSettingsViewProps) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [whatsapp, setWhatsapp] = useState(user.whatsapp);
@@ -76,9 +81,11 @@ export default function ProfileSettingsView({ user, onSaveProfile }: ProfileSett
         noValidate
         className="rounded-[20px] border border-[#042c60]/12 bg-white p-5 sm:p-6"
       >
-        <h2 className="font-display text-xl text-[#042c60]">Data Diri Peserta</h2>
+        <h2 className="font-display text-xl text-[#042c60]">Data Diri {roleLabel}</h2>
         <p className="mt-1 text-sm text-[#47617f]">
-          Pastikan penulisan nama lengkap benar karena dipakai otomatis untuk e-sertifikat kelas.
+          {roleLabel === 'Admin'
+            ? 'Perbarui identitas dan kontak admin yang tampil pada akun portal Santri Pedia.'
+            : 'Pastikan penulisan nama lengkap benar karena dipakai otomatis untuk e-sertifikat kelas.'}
         </p>
 
         <div className="mt-5 space-y-4">

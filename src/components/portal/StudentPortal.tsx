@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { DEMO_STUDENT_ID } from '../../data/portalSeed';
 import {
-  createCheckoutTransaction,
+  createBatchCheckoutTransactions,
   getPortalState,
   getSession,
   hasPaidCourseAccess,
-  resetPortalDemoData,
   signInPlaceholder,
   signOutPortal,
   subscribePortalStore,
@@ -17,39 +16,46 @@ import type { IssuedCertificate, PaymentMethod, PortalStoreState, TransactionSta
 import CertificateModal from './CertificateModal';
 import { PortalIcons } from './PortalIcons';
 import PortalShell, { type NavGroup } from './PortalShell';
+import CartDrawer from './student/CartDrawer';
 import CertificatesView from './student/CertificatesView';
 import CoursePlayerView from './student/CoursePlayerView';
 import MyCoursesView from './student/MyCoursesView';
 import ProfileSettingsView from './student/ProfileSettingsView';
+import StudentHomeView from './student/StudentHomeView';
 import TransactionsView from './student/TransactionsView';
 
-type StudentTab = 'courses' | 'certificates' | 'transactions' | 'profile';
+type StudentTab = 'home' | 'courses' | 'certificates' | 'transactions' | 'profile';
 
-const TAB_COPY: Record<StudentTab, { title: string; subtitle: string }> = {
-  courses: {
-    title: 'Kelas Saya',
-    subtitle: 'Daftar kelas yang sudah dibayar, pemutar video pembelajaran, dan progres belajar Anda.',
-  },
-  certificates: {
-    title: 'Sertifikat Otomatis',
-    subtitle: 'E-sertifikat terbit otomatis saat seluruh video kelas mencapai 100% dan siap diunduh.',
-  },
-  transactions: {
-    title: 'Riwayat Transaksi',
-    subtitle: 'Catatan pembelian kelas beserta status pembayaran dari payment gateway.',
-  },
-  profile: {
-    title: 'Profil & Pengaturan Akun',
-    subtitle: 'Kelola data diri untuk sertifikat dan pengaturan keamanan akun peserta.',
-  },
+const CART_STORAGE_KEY = 'santripedia_cart_v1';
+
+const TAB_TITLES: Record<StudentTab, string> = {
+  home: 'Home',
+  courses: 'Kelas Saya',
+  certificates: 'Sertifikat',
+  transactions: 'Riwayat Transaksi',
+  profile: 'Profil & Pengaturan',
 };
+
+function readStoredCart(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function StudentPortal() {
   const [hydrated, setHydrated] = useState(false);
   const [store, setStore] = useState<PortalStoreState>(() => getPortalState());
   const [userId, setUserId] = useState<string>(DEMO_STUDENT_ID);
-  const [activeTab, setActiveTab] = useState<StudentTab>('courses');
+  const [activeTab, setActiveTab] = useState<StudentTab>('home');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [cartCourseIds, setCartCourseIds] = useState<string[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const [previewCert, setPreviewCert] = useState<IssuedCertificate | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -67,9 +73,15 @@ export default function StudentPortal() {
     };
 
     sync();
+    setCartCourseIds(readStoredCart());
     setHydrated(true);
     return subscribePortalStore(sync);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartCourseIds));
+  }, [cartCourseIds, hydrated]);
 
   useEffect(() => {
     if (!toast) return;
@@ -92,16 +104,30 @@ export default function StudentPortal() {
     store.users.find((u) => u.role === 'student') ??
     store.users[0];
 
+  const publishedCourses = store.courses.filter((c) => c.status === 'published');
+  const validCartCourses = cartCourseIds
+    .map((id) => publishedCourses.find((c) => c.id === id))
+    .filter((course): course is NonNullable<typeof course> => {
+      if (!course) return false;
+      return !hasPaidCourseAccess(store, currentUser.id, course.id);
+    });
+  const validCartIds = validCartCourses.map((c) => c.id);
+
   const myCertCount = store.certificates.filter((c) => c.userId === currentUser.id).length;
   const pendingTrxCount = store.transactions.filter(
     (t) => t.userId === currentUser.id && t.status === 'pending',
   ).length;
-  const ownedCount = store.courses.filter((c) => hasPaidCourseAccess(store, currentUser.id, c.id)).length;
+  const ownedCount = publishedCourses.filter((c) => hasPaidCourseAccess(store, currentUser.id, c.id)).length;
 
   const navGroups: NavGroup[] = [
     {
       label: 'Belajar',
       items: [
+        {
+          id: 'home',
+          label: 'Home',
+          icon: PortalIcons.home({ className: 'h-5 w-5' }),
+        },
         {
           id: 'courses',
           label: 'Kelas Saya',
@@ -146,16 +172,52 @@ export default function StudentPortal() {
     }
   };
 
-  const handleCheckout = (courseId: string, method: PaymentMethod, payImmediately: boolean) => {
-    const res = createCheckoutTransaction(currentUser.id, courseId, method, payImmediately ? 'paid' : 'pending');
+  const handleAddToCart = (courseId: string) => {
+    const target = publishedCourses.find((c) => c.id === courseId);
+    if (!target || hasPaidCourseAccess(store, currentUser.id, courseId)) return;
+    setCartCourseIds((prev) => (prev.includes(courseId) ? prev : [...prev, courseId]));
+    setToast(`"${target.title}" ditambahkan ke keranjang.`);
+  };
+
+  const handleRemoveFromCart = (courseId: string) => {
+    setCartCourseIds((prev) => prev.filter((id) => id !== courseId));
+  };
+
+  const handleBuyNow = (courseId: string) => {
+    if (!hasPaidCourseAccess(store, currentUser.id, courseId)) {
+      setCartCourseIds((prev) => (prev.includes(courseId) ? prev : [...prev, courseId]));
+    }
+    setCartOpen(true);
+  };
+
+  const handleCartCheckout = (method: PaymentMethod, payImmediately: boolean) => {
+    if (validCartIds.length === 0) return;
+    const res = createBatchCheckoutTransactions(
+      currentUser.id,
+      validCartIds,
+      method,
+      payImmediately ? 'paid' : 'pending',
+    );
     setStore(res.state);
-    if (res.transaction) {
+    setCartCourseIds([]);
+    setCartOpen(false);
+    if (res.transactions.length > 0) {
+      const codes = res.transactions.map((t) => t.invoiceCode).join(', ');
       setToast(
         payImmediately
-          ? `Pembayaran ${res.transaction.invoiceCode} berhasil disimulasikan. Akses video kelas sudah terbuka.`
-          : `Tagihan ${res.transaction.invoiceCode} dibuat dengan status Pending.`,
+          ? `Pembayaran ${codes} berhasil. Akses kelas kini terbuka di menu Kelas Saya dan Lanjutkan Kelas.`
+          : `Tagihan ${codes} dibuat dengan status Pending di Riwayat Transaksi.`,
       );
     }
+  };
+
+  const handleBrowseProducts = () => {
+    setCartOpen(false);
+    setSelectedCourseId(null);
+    setActiveTab('home');
+    window.setTimeout(() => {
+      document.getElementById('produk-kelas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
   };
 
   const handleSimulatePayment = (transactionId: string, status: TransactionStatus) => {
@@ -163,14 +225,12 @@ export default function StudentPortal() {
     setStore(next);
     setToast(
       status === 'paid'
-        ? 'Pembayaran berhasil disimulasikan. Kelas kini terbuka di menu Kelas Saya.'
+        ? 'Pembayaran berhasil. Kelas kini terbuka di menu Kelas Saya.'
         : 'Status transaksi diubah menjadi Gagal.',
     );
   };
 
-  const pageMeta = selectedCourse
-    ? { title: selectedCourse.title, subtitle: `${selectedCourse.category} · ${selectedCourse.format}` }
-    : TAB_COPY[activeTab];
+  const pageTitle = selectedCourse ? selectedCourse.title : TAB_TITLES[activeTab];
 
   return (
     <>
@@ -186,18 +246,18 @@ export default function StudentPortal() {
           setActiveTab(id as StudentTab);
           setSelectedCourseId(null);
         }}
-        onResetDemo={() => {
-          const fresh = resetPortalDemoData();
-          setStore(fresh);
+        showCart
+        cartCount={validCartCourses.length}
+        onOpenCart={() => setCartOpen(true)}
+        onEditProfile={() => {
           setSelectedCourseId(null);
-          setToast('Data contoh dikembalikan ke kondisi awal.');
+          setActiveTab('profile');
         }}
         onLogout={() => {
           signOutPortal();
           window.location.href = '/login';
         }}
-        pageTitle={pageMeta.title}
-        pageSubtitle={pageMeta.subtitle}
+        pageTitle={pageTitle}
       >
         {toast && (
           <div
@@ -220,17 +280,7 @@ export default function StudentPortal() {
           </div>
         )}
 
-        {activeTab === 'courses' && !selectedCourse && (
-          <MyCoursesView
-            state={store}
-            userId={currentUser.id}
-            onOpenCourse={(id) => setSelectedCourseId(id)}
-            onStartCheckout={handleCheckout}
-            onGoTransactions={() => setActiveTab('transactions')}
-          />
-        )}
-
-        {activeTab === 'courses' && selectedCourse && (
+        {selectedCourse ? (
           <CoursePlayerView
             state={store}
             userId={currentUser.id}
@@ -243,42 +293,78 @@ export default function StudentPortal() {
               setActiveTab('transactions');
             }}
           />
-        )}
+        ) : (
+          <>
+            {activeTab === 'home' && (
+              <StudentHomeView
+                state={store}
+                userId={currentUser.id}
+                cartCourseIds={validCartIds}
+                onOpenCourse={(id) => setSelectedCourseId(id)}
+                onAddToCart={handleAddToCart}
+                onRemoveFromCart={handleRemoveFromCart}
+                onBuyNow={handleBuyNow}
+                onOpenCart={() => setCartOpen(true)}
+                onGoMyCourses={() => setActiveTab('courses')}
+                onGoTransactions={() => setActiveTab('transactions')}
+              />
+            )}
 
-        {activeTab === 'certificates' && (
-          <CertificatesView
-            state={store}
-            userId={currentUser.id}
-            onPreview={(cert) => setPreviewCert(cert)}
-            onOpenCourse={(courseId) => {
-              setActiveTab('courses');
-              setSelectedCourseId(courseId);
-            }}
-          />
-        )}
+            {activeTab === 'courses' && (
+              <MyCoursesView
+                state={store}
+                userId={currentUser.id}
+                onOpenCourse={(id) => setSelectedCourseId(id)}
+                onPreviewCertificate={(cert) => setPreviewCert(cert)}
+                onBrowseProducts={handleBrowseProducts}
+              />
+            )}
 
-        {activeTab === 'transactions' && (
-          <TransactionsView
-            state={store}
-            userId={currentUser.id}
-            onSimulatePayment={handleSimulatePayment}
-            onOpenCourse={(courseId) => {
-              setActiveTab('courses');
-              setSelectedCourseId(courseId);
-            }}
-          />
-        )}
+            {activeTab === 'certificates' && (
+              <CertificatesView
+                state={store}
+                userId={currentUser.id}
+                onPreview={(cert) => setPreviewCert(cert)}
+                onOpenCourse={(courseId) => {
+                  setActiveTab('courses');
+                  setSelectedCourseId(courseId);
+                }}
+              />
+            )}
 
-        {activeTab === 'profile' && (
-          <ProfileSettingsView
-            user={currentUser}
-            onSaveProfile={(input) => {
-              const next = updateStudentProfile(currentUser.id, input);
-              setStore(next);
-            }}
-          />
+            {activeTab === 'transactions' && (
+              <TransactionsView
+                state={store}
+                userId={currentUser.id}
+                onSimulatePayment={handleSimulatePayment}
+                onOpenCourse={(courseId) => {
+                  setActiveTab('courses');
+                  setSelectedCourseId(courseId);
+                }}
+              />
+            )}
+
+            {activeTab === 'profile' && (
+              <ProfileSettingsView
+                user={currentUser}
+                onSaveProfile={(input) => {
+                  const next = updateStudentProfile(currentUser.id, input);
+                  setStore(next);
+                }}
+              />
+            )}
+          </>
         )}
       </PortalShell>
+
+      <CartDrawer
+        open={cartOpen}
+        items={validCartCourses}
+        onClose={() => setCartOpen(false)}
+        onRemoveItem={handleRemoveFromCart}
+        onCheckout={handleCartCheckout}
+        onBrowseProducts={handleBrowseProducts}
+      />
 
       <CertificateModal certificate={previewCert} onClose={() => setPreviewCert(null)} />
     </>
