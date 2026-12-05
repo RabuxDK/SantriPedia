@@ -30,11 +30,11 @@ export default function AdminOverviewView({
           <article className="rounded-[20px] bg-[#042c60] p-5 text-white">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-[0.08em] text-white/80">Total Pemasukan</p>
-              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-[#ffe95c]">
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-[#ffd83d]">
                 Simulasi
               </span>
             </div>
-            <p className="font-display mt-3 text-[28px] leading-tight text-[#ffe95c] sm:text-[32px]">
+            <p className="font-display mt-3 text-[28px] leading-tight text-[#ffd83d] sm:text-[32px]">
               {formatRupiah(metrics.totalRevenue)}
             </p>
             <p className="mt-2 text-xs font-medium text-white/85">
@@ -112,7 +112,7 @@ export default function AdminOverviewView({
                     <button
                       type="button"
                       onClick={() => onUpdateTransactionStatus(trx.id, 'paid')}
-                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffe95c] hover:bg-[#032244]"
+                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
                     >
                       Tandai Berhasil
                     </button>
@@ -196,7 +196,7 @@ export default function AdminOverviewView({
             <button
               type="button"
               onClick={() => onNavigate('courses')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] hover:bg-[#032244]"
             >
               {PortalIcons.book({ className: 'h-4 w-4' })}
               <span>Kelola Kelas</span>

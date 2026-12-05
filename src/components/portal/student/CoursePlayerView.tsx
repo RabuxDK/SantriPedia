@@ -70,7 +70,7 @@ export default function CoursePlayerView({
             <button
               type="button"
               onClick={onGoTransactions}
-              className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] hover:bg-[#032244]"
             >
               Cek Riwayat Transaksi
             </button>
@@ -105,7 +105,7 @@ export default function CoursePlayerView({
           </span>
           <div className="h-2 w-24 overflow-hidden rounded-full bg-[#edf5ff]" aria-hidden="true">
             <div
-              className={`h-full rounded-full ${progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#0b7ab8]'}`}
+              className={`h-full rounded-full ${progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#2b8fe6]'}`}
               style={{ width: `${progress.percent}%` }}
             />
           </div>
@@ -131,7 +131,7 @@ export default function CoursePlayerView({
           <button
             type="button"
             onClick={() => onOpenCertificate(certificate)}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] hover:bg-[#032244]"
           >
             {PortalIcons.download({ className: 'h-4 w-4' })}
             <span>Lihat & Unduh Sertifikat</span>
@@ -207,7 +207,7 @@ export default function CoursePlayerView({
                             watched
                               ? 'bg-[#dff7ec] text-[#0e603b]'
                               : current
-                                ? 'bg-[#042c60] text-[#ffe95c]'
+                                ? 'bg-[#042c60] text-[#ffd83d]'
                                 : 'bg-[#f4f9ff] text-[#47617f]'
                           }`}
                         >

@@ -156,7 +156,7 @@ export default function CertificateModal({ certificate, onClose }: CertificateMo
               type="button"
               onClick={handlePng}
               disabled={downloading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244] disabled:opacity-60"
             >
               {PortalIcons.download({ className: 'h-4 w-4' })}
               <span>{downloading ? 'Menyiapkan PNG...' : 'Unduh Sertifikat PNG'}</span>

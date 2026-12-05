@@ -68,7 +68,7 @@ export default function TransactionsView({
               onClick={() => setFilter(item.id)}
               className={`min-h-[44px] rounded-full border px-4 text-sm font-bold transition-colors ${
                 filter === item.id
-                  ? 'border-[#042c60] bg-[#042c60] text-[#ffe95c]'
+                  ? 'border-[#042c60] bg-[#042c60] text-[#ffd83d]'
                   : 'border-[#7a92ad]/70 bg-white text-[#042c60] hover:bg-[#edf5ff]'
               }`}
             >
@@ -125,7 +125,7 @@ export default function TransactionsView({
                         <button
                           type="button"
                           onClick={() => onOpenCourse(trx.courseId)}
-                          className="inline-flex min-h-[44px] items-center rounded-full border border-[#042c60] px-4 text-xs font-bold text-[#042c60] hover:bg-[#042c60] hover:text-[#ffe95c]"
+                          className="inline-flex min-h-[44px] items-center rounded-full border border-[#042c60] px-4 text-xs font-bold text-[#042c60] hover:bg-[#042c60] hover:text-[#ffd83d]"
                         >
                           Buka Kelas
                         </button>
@@ -135,7 +135,7 @@ export default function TransactionsView({
                           <button
                             type="button"
                             onClick={() => onSimulatePayment(trx.id, 'paid')}
-                            className="inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffe95c] hover:bg-[#032244]"
+                            className="inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
                           >
                             Simulasikan Bayar
                           </button>
@@ -188,7 +188,7 @@ export default function TransactionsView({
                     <button
                       type="button"
                       onClick={() => onSimulatePayment(trx.id, 'paid')}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffe95c]"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffd83d]"
                     >
                       Simulasikan Bayar
                     </button>

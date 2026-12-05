@@ -196,7 +196,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
         >
           {PortalIcons.plus({ className: 'h-4 w-4' })}
           <span>Tambah Kelas Baru</span>
@@ -245,7 +245,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                   >
                     {course.status === 'published' ? 'Terbit' : 'Draf'}
                   </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe95c]">
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffd83d]">
                     {course.category}
                   </span>
                 </div>
@@ -568,7 +568,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] hover:bg-[#032244]"
                 >
                   {editingCourse ? 'Simpan Perubahan Kelas' : 'Tambahkan Kelas'}
                 </button>

@@ -24,34 +24,28 @@ export default function LoginPortal() {
   };
 
   const inputCls =
-    'mt-1.5 w-full rounded-[12px] border border-[#647c99]/70 bg-white px-4 py-3 text-[15px] font-medium text-[#042c60] placeholder:text-[#47617f]/80 focus:border-[#042c60] focus:outline-none';
+    'mt-1.5 w-full rounded-[8px] border-2 border-[#042c60]/25 bg-white px-4 py-3 text-[15px] font-medium text-[#042c60] placeholder:text-[#47617f]/80 focus:border-[#042c60] focus:outline-none';
+
+  const quickAccess = [
+    { role: 'student' as const, title: 'Dashboard Peserta', email: 'peserta1@contoh.santripedia.id', icon: PortalIcons.book },
+    { role: 'admin' as const, title: 'Dashboard Admin', email: 'admin@santripedia.id', icon: PortalIcons.grid },
+  ];
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="rounded-[24px] border border-[#042c60]/12 bg-white p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <img
-            src="/images/logo.png"
-            alt="Logo Santri Pedia"
-            width="48"
-            height="48"
-            className="h-12 w-12 rounded-full object-cover"
-          />
+    <div className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      {/* Form masuk: kartu kertas berbingkai navy */}
+      <div className="rounded-[16px] border-2 border-[#042c60] bg-[#fbfdff] p-6 sm:p-8">
+        <div className="flex items-center gap-3 border-b-2 border-dotted border-[#042c60]/25 pb-5">
+          <img src="/images/logo.png" alt="Logo Santri Pedia" width="44" height="44" className="h-11 w-11 rounded-full object-cover" />
           <div>
-            <h1 className="font-display text-[28px] leading-tight text-[#042c60] sm:text-[32px]">Masuk Portal</h1>
-            <p className="text-xs font-medium text-[#47617f]">Santri Pedia · Peserta & Admin</p>
+            <p className="text-[17px] font-bold">Santri Pedia</p>
+            <p className="font-mono text-[12px] text-[#47617f]">portal peserta &amp; admin</p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-[#47617f]">
-          Gunakan email atau nomor WhatsApp terdaftar. Selama backend Bun + Elysia.js + PostgreSQL masih disiapkan, Anda juga dapat memakai tombol akses cepat placeholder di samping.
-        </p>
-
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           <div>
-            <label htmlFor="login-identifier" className="block text-sm font-bold text-[#042c60]">
-              Email atau Nomor WhatsApp
-            </label>
+            <label htmlFor="login-identifier" className="block text-sm font-bold">Email atau Nomor WhatsApp</label>
             <input
               id="login-identifier"
               type="text"
@@ -62,11 +56,8 @@ export default function LoginPortal() {
               className={inputCls}
             />
           </div>
-
           <div>
-            <label htmlFor="login-password" className="block text-sm font-bold text-[#042c60]">
-              Kata Sandi
-            </label>
+            <label htmlFor="login-password" className="block text-sm font-bold">Kata Sandi</label>
             <input
               id="login-password"
               type="password"
@@ -79,10 +70,7 @@ export default function LoginPortal() {
           </div>
 
           {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-[12px] border border-[#991b1b]/25 bg-[#fee2e2] px-4 py-3 text-sm font-semibold text-[#991b1b]"
-            >
+            <div role="alert" className="flex items-start gap-2.5 rounded-[8px] border-2 border-[#991b1b]/30 bg-[#fee2e2] px-4 py-3 text-sm font-semibold text-[#991b1b]">
               <span className="mt-0.5 shrink-0">{PortalIcons.xCircle({ className: 'h-4 w-4' })}</span>
               <span>{error}</span>
             </div>
@@ -90,79 +78,48 @@ export default function LoginPortal() {
 
           <button
             type="submit"
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#042c60] px-6 text-[15px] font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+            className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[10px] bg-[#042c60] px-6 text-base font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
           >
             Masuk ke Portal
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-[#47617f]">
+        <p className="mt-6 border-t-2 border-dotted border-[#042c60]/25 pt-5 text-center text-sm text-[#47617f]">
           Belum punya akun kelas?{' '}
-          <a href="/daftar" className="font-bold text-[#0b5e8a] underline underline-offset-2">
-            Daftar kelas di sini
-          </a>
+          <a href="/daftar" className="font-bold text-[#042c60] underline underline-offset-4">Daftar kelas di sini</a>
         </p>
       </div>
 
-      <div className="flex flex-col justify-between rounded-[24px] border border-[#042c60]/12 bg-[#edf5ff] p-6 sm:p-8">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff3b0] px-3 py-1 text-xs font-bold text-[#042c60]">
-            Akses Placeholder Sementara
-          </span>
-          <h2 className="font-display mt-4 text-[24px] leading-tight text-[#042c60]">
-            Coba kedua dashboard langsung
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#47617f]">
-            Pilih peran di bawah untuk menguji alur belajar video, progres 100%, penerbitan sertifikat otomatis, manajemen kelas, dan simulasi status transaksi gateway.
+      {/* Akses cepat placeholder: bingkai kuning ala kartu fitur landing */}
+      <div className="rounded-[16px] bg-[#ffd83d] p-4 sm:p-5">
+        <div className="rounded-[12px] border border-[#042c60]/15 bg-[#fbfdff]">
+          <p className="flex items-center gap-2 rounded-t-[12px] bg-[#fff1a8] px-5 py-3 text-sm font-bold">
+            Akses cepat
+            <span className="ml-auto rounded-[6px] bg-[#042c60] px-2 py-0.5 font-mono text-[11px] font-normal text-[#ffd83d]">sementara</span>
           </p>
-
-          <div className="mt-6 space-y-3">
-            <button
-              type="button"
-              onClick={() => enterPlaceholder('student')}
-              className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-[16px] border border-[#042c60]/15 bg-white p-4 text-left transition-colors hover:border-[#042c60] hover:bg-[#f4f9ff]"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#ddf4ff] text-[#0b5e8a]">
-                  {PortalIcons.book({ className: 'h-5 w-5' })}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#042c60]">Masuk Dashboard Peserta</p>
-                  <p className="truncate text-xs font-medium text-[#47617f]">
-                    peserta1@contoh.santripedia.id
-                  </p>
-                </div>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#042c60] px-3.5 py-1.5 text-xs font-bold text-[#ffe95c]">
-                Buka
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => enterPlaceholder('admin')}
-              className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-[16px] border border-[#042c60]/15 bg-white p-4 text-left transition-colors hover:border-[#042c60] hover:bg-[#f4f9ff]"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#fff3b0] text-[#042c60]">
-                  {PortalIcons.grid({ className: 'h-5 w-5' })}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#042c60]">Masuk Dashboard Admin</p>
-                  <p className="truncate text-xs font-medium text-[#47617f]">
-                    admin@santripedia.id
-                  </p>
-                </div>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#042c60] px-3.5 py-1.5 text-xs font-bold text-[#ffe95c]">
-                Buka
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-6 border-t border-dashed border-[#042c60]/20 pt-4 text-xs leading-relaxed text-[#47617f]">
-          Kredensial simulasi di atas juga bisa diketik langsung pada form di samping dengan kata sandi apa saja (minimal 4 karakter).
+          <ul className="divide-y-2 divide-dotted divide-[#042c60]/25 px-5">
+            {quickAccess.map((q) => (
+              <li key={q.role}>
+                <button
+                  type="button"
+                  onClick={() => enterPlaceholder(q.role)}
+                  className="group flex min-h-[72px] w-full items-center gap-3 py-4 text-left"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#042c60]">
+                    {q.icon({ className: 'h-5 w-5' })}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold group-hover:underline group-hover:underline-offset-4">{q.title}</span>
+                    <span className="block truncate font-mono text-[12px] text-[#47617f]">{q.email}</span>
+                  </span>
+                  <span className="shrink-0 rounded-[8px] bg-[#042c60] px-3.5 py-2 text-xs font-bold text-[#ffd83d]">Buka</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="border-t-2 border-dotted border-[#042c60]/25 px-5 py-4 text-[13px] leading-relaxed text-[#47617f]">
+            Kredensial di atas juga bisa diketik di form dengan kata sandi apa saja (minimal 4 karakter). Akses ini dipakai selama backend masih disiapkan.
+          </p>
         </div>
       </div>
     </div>

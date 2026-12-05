@@ -108,7 +108,7 @@ export default function CartDrawer({
               <button
                 type="button"
                 onClick={onBrowseProducts}
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
               >
                 Lihat Produk Kelas
               </button>
@@ -188,7 +188,7 @@ export default function CartDrawer({
               <button
                 type="button"
                 onClick={() => onCheckout(selectedMethod, true)}
-                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
               >
                 Bayar Sekarang
               </button>

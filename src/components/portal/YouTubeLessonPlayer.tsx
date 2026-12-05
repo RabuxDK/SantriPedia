@@ -124,7 +124,7 @@ export default function YouTubeLessonPlayer({
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center text-white">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-[#ffe95c]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-[#ffd83d]">
               {PortalIcons.xCircle({ className: 'h-6 w-6' })}
             </span>
             <p className="mt-3 text-base font-bold">Tautan video YouTube belum valid</p>
@@ -167,7 +167,7 @@ export default function YouTubeLessonPlayer({
             className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors ${
               isWatched
                 ? 'border-2 border-[#042c60] bg-white text-[#042c60] hover:bg-[#edf5ff]'
-                : 'bg-[#042c60] text-[#ffe95c] hover:bg-[#032244]'
+                : 'bg-[#042c60] text-[#ffd83d] hover:bg-[#032244]'
             }`}
           >
             {PortalIcons.checkCircle({ className: 'h-4 w-4' })}

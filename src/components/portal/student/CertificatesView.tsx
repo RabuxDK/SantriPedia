@@ -77,7 +77,7 @@ export default function CertificatesView({
                   <button
                     type="button"
                     onClick={() => void downloadCertificatePng(cert)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffe95c] hover:bg-[#032244]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
                   >
                     {PortalIcons.download({ className: 'h-4 w-4' })}
                     <span>Unduh PNG</span>
@@ -116,13 +116,13 @@ export default function CertificatesView({
                       Sisa {remaining} video lagi untuk menerbitkan sertifikat ({progress.watchedCount}/{progress.totalCount} selesai).
                     </p>
                     <div className="mt-2.5 h-2 w-full max-w-md overflow-hidden rounded-full bg-[#edf5ff]">
-                      <div className="h-full rounded-full bg-[#0b7ab8]" style={{ width: `${progress.percent}%` }} />
+                      <div className="h-full rounded-full bg-[#2b8fe6]" style={{ width: `${progress.percent}%` }} />
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => onOpenCourse(course.id)}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-5 text-sm font-bold text-[#042c60] hover:bg-[#042c60] hover:text-[#ffe95c]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-5 text-sm font-bold text-[#042c60] hover:bg-[#042c60] hover:text-[#ffd83d]"
                   >
                     Lanjutkan Video
                   </button>

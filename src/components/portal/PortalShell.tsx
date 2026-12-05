@@ -133,7 +133,7 @@ export default function PortalShell({
         {groups.map((group) => (
           <div key={group.label}>
             {!isCompact && (
-              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#47617f]">
+              <p className="mb-2 px-3 font-mono text-[11px] lowercase text-[#47617f]">
                 {group.label}
               </p>
             )}
@@ -160,28 +160,22 @@ export default function PortalShell({
                       aria-current={active ? 'page' : undefined}
                       aria-label={isCompact ? item.label : undefined}
                       title={isCompact ? item.label : undefined}
-                      className={`group relative flex min-h-[44px] w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                      className={`group relative flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                         isCompact ? 'justify-center px-2' : ''
                       } ${
                         active
-                          ? 'bg-[#042c60] text-white'
+                          ? 'bg-[#042c60] text-white shadow-[inset_0_-3px_0_#ffd83d]'
                           : 'text-[#042c60] hover:bg-[#edf5ff] active:bg-[#ddf4ff]'
                       }`}
                     >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[#ffe95c]"
-                        />
-                      )}
-                      <span className={`shrink-0 ${active ? 'text-[#ffe95c]' : 'text-[#47617f] group-hover:text-[#042c60]'}`}>
+                      <span className={`shrink-0 ${active ? 'text-[#ffd83d]' : 'text-[#47617f] group-hover:text-[#042c60]'}`}>
                         {item.icon}
                       </span>
                       {!isCompact && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
                       {!isCompact && typeof item.badge === 'number' && item.badge > 0 && (
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                            active ? 'bg-[#ffe95c] text-[#042c60]' : 'bg-[#ddf4ff] text-[#0b5e8a]'
+                            active ? 'bg-[#ffd83d] text-[#042c60]' : 'bg-[#ddf4ff] text-[#0b5e8a]'
                           }`}
                         >
                           {item.badge}
@@ -199,15 +193,15 @@ export default function PortalShell({
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#f4f9ff] text-[#042c60] lg:h-dvh lg:overflow-hidden">
+    <div className="min-h-dvh w-full bg-[#f7fbff] text-[#042c60] lg:h-dvh lg:overflow-hidden">
       <div className="flex min-h-dvh w-full lg:h-full">
         <aside
           aria-label={`Navigasi ${portalLabel}`}
-          className={`hidden shrink-0 flex-col border-r border-[#042c60]/12 bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:flex lg:h-full ${
+          className={`hidden shrink-0 flex-col border-r-2 border-[#042c60] bg-[#fbfdff] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:flex lg:h-full ${
             collapsed ? 'w-[84px]' : 'w-[272px]'
           }`}
         >
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-dashed border-[#042c60]/18 px-4 py-4">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-dashed border-[#042c60]/18 bg-[linear-gradient(90deg,#ffd83d_0,#fff1a8_40px,rgba(251,253,255,0)_200px)] px-4 py-4">
             <a
               href="/"
               className={`flex min-w-0 items-center gap-3 ${collapsed ? 'justify-center' : ''}`}
@@ -223,7 +217,7 @@ export default function PortalShell({
               {!collapsed && (
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate text-[15px] font-bold text-[#042c60]">Santri Pedia</span>
-                  <span className="block truncate text-xs font-semibold text-[#0b5e8a]">{portalLabel}</span>
+                  <span className="block truncate font-mono text-[11px] text-[#47617f]">{portalLabel.toLowerCase()}</span>
                 </span>
               )}
             </a>
@@ -318,7 +312,7 @@ export default function PortalShell({
                 <img src="/images/logo.png" alt="Logo Santri Pedia" width="36" height="36" className="h-9 w-9 rounded-full object-cover" />
                 <span className="leading-tight">
                   <span className="block text-sm font-bold text-[#042c60]">Santri Pedia</span>
-                  <span className="block text-xs font-semibold text-[#0b5e8a]">{portalLabel}</span>
+                  <span className="block font-mono text-[11px] text-[#47617f]">{portalLabel.toLowerCase()}</span>
                 </span>
               </a>
               <button
@@ -359,7 +353,7 @@ export default function PortalShell({
         </div>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:h-full lg:overflow-y-auto">
-          <header className="sticky top-0 z-30 shrink-0 border-b border-[#042c60]/10 bg-white/95 backdrop-blur-sm">
+          <header className="sticky top-0 z-30 shrink-0 border-b-2 border-[#042c60] bg-[#fbfdff]">
             <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <button
@@ -390,7 +384,7 @@ export default function PortalShell({
                     {PortalIcons.cart({ className: 'h-5 w-5 shrink-0' })}
                     <span className="hidden md:inline">Keranjang</span>
                     {cartCount > 0 && (
-                      <span className="inline-flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#042c60] px-1.5 text-[11px] font-bold text-[#ffe95c]">
+                      <span className="inline-flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#042c60] px-1.5 text-[11px] font-bold text-[#ffd83d]">
                         {cartCount}
                       </span>
                     )}
@@ -409,7 +403,7 @@ export default function PortalShell({
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-xs font-extrabold text-[#ffe95c]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#042c60] text-xs font-extrabold text-[#ffd83d]"
                     >
                       {userInitials}
                     </span>

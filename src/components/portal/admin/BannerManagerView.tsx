@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { BannerInput, BannerTargetType, PortalStoreState, PromoBanner } from '../../../types/portal';
+import BannerCarousel from '../BannerCarousel';
 import { PortalIcons } from '../PortalIcons';
 
 interface BannerManagerViewProps {
@@ -179,6 +180,20 @@ export default function BannerManagerView({
 
   return (
     <div className="space-y-5">
+      {/* Pratinjau langsung: tampilan sama persis dengan Home Peserta (full-width, titik progres tengah bawah).
+          Klik banner bertujuan kelas membuka form edit-nya; banner eksternal membuka link-nya untuk dites. */}
+      {activeCount > 0 && (
+        <div className="-mx-4 -mt-6 sm:-mx-6 lg:-mx-8 lg:-mt-7">
+          <BannerCarousel
+            banners={sortedBanners.filter((b) => b.active)}
+            onCourseBanner={openEdit}
+            className="border-b-2 border-[#042c60]"
+          />
+          <p className="bg-[#ffd83d] px-4 py-2 text-center font-mono text-[12px] text-[#042c60] sm:px-6 lg:px-8">
+            pratinjau home peserta · klik banner kelas untuk mengedit
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs font-semibold text-[#47617f] sm:text-sm">
           {activeCount} banner aktif dari {sortedBanners.length} total banner (tampil landscape gambar saja di Home Peserta).
@@ -187,7 +202,7 @@ export default function BannerManagerView({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
         >
           {PortalIcons.plus({ className: 'h-4 w-4' })}
           <span>Tambah Banner</span>
@@ -216,7 +231,7 @@ export default function BannerManagerView({
                   height="244"
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-2 top-2 rounded-full bg-[#042c60]/85 px-2.5 py-0.5 text-[11px] font-bold text-[#ffe95c]">
+                <span className="absolute left-2 top-2 rounded-full bg-[#042c60]/85 px-2.5 py-0.5 text-[11px] font-bold text-[#ffd83d]">
                   #{idx + 1}
                 </span>
               </div>
@@ -373,7 +388,7 @@ export default function BannerManagerView({
                       onClick={() => setForm((prev) => ({ ...prev, imageUrl: preset.url }))}
                       className={`min-h-[38px] rounded-full border px-3 text-xs font-bold transition-colors ${
                         form.imageUrl === preset.url
-                          ? 'border-[#042c60] bg-[#042c60] text-[#ffe95c]'
+                          ? 'border-[#042c60] bg-[#042c60] text-[#ffd83d]'
                           : 'border-[#7a92ad]/70 bg-white text-[#042c60] hover:bg-[#edf5ff]'
                       }`}
                     >
@@ -511,7 +526,7 @@ export default function BannerManagerView({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] hover:bg-[#032244]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] hover:bg-[#032244]"
                 >
                   {editingBanner ? 'Simpan Perubahan' : 'Tambahkan Banner'}
                 </button>

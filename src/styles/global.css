@@ -142,5 +142,10 @@ html.js .in .grow-bar { width: var(--w) !important; }
   .marquee-track { animation: none; }
 }
 
+/* Isi titik progres banner portal (durasi diatur inline). Reduced motion: tanpa auto-slide, titik tampil penuh. */
+@keyframes banner-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.banner-progress { transform-origin: left; animation-name: banner-progress; animation-timing-function: linear; animation-fill-mode: both; }
+@media (prefers-reduced-motion: reduce) { .banner-progress { animation: none; } }
+
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

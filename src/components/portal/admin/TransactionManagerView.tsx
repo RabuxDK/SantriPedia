@@ -72,7 +72,7 @@ export default function TransactionManagerView({ state, onUpdateStatus }: Transa
               onClick={() => setStatusFilter(f.id)}
               className={`min-h-[44px] rounded-full border px-4 text-sm font-bold transition-colors ${
                 statusFilter === f.id
-                  ? 'border-[#042c60] bg-[#042c60] text-[#ffe95c]'
+                  ? 'border-[#042c60] bg-[#042c60] text-[#ffd83d]'
                   : 'border-[#7a92ad]/70 bg-white text-[#042c60] hover:bg-[#edf5ff]'
               }`}
             >

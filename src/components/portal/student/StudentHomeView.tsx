@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatRupiah } from '../../../lib/certificate';
 import { getCourseProgress, hasPaidCourseAccess } from '../../../services/portalApi';
 import type { PortalCourse, PortalStoreState, PromoBanner } from '../../../types/portal';
+import BannerCarousel from '../BannerCarousel';
 import HorizontalRail from '../HorizontalRail';
 import { PortalIcons } from '../PortalIcons';
 
@@ -18,8 +19,6 @@ interface StudentHomeViewProps {
   onGoTransactions: () => void;
 }
 
-const AUTO_SLIDE_MS = 4500;
-
 export default function StudentHomeView({
   state,
   userId,
@@ -32,90 +31,18 @@ export default function StudentHomeView({
   onGoMyCourses,
   onGoTransactions,
 }: StudentHomeViewProps) {
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedCourseId, setHighlightedCourseId] = useState<string | null>(null);
-  const bannerTrackRef = useRef<HTMLDivElement>(null);
-
   const activeBanners: PromoBanner[] = [...(state.banners ?? [])]
     .filter((b) => b.active)
     .sort((a, b) => a.order - b.order);
-
-  const bannerCount = activeBanners.length;
-
-  useEffect(() => {
-    if (activeSlide >= bannerCount && bannerCount > 0) {
-      setActiveSlide(0);
-    }
-  }, [activeSlide, bannerCount]);
-
-  const scrollBannerToIndex = useCallback((index: number) => {
-    const track = bannerTrackRef.current;
-    if (!track) return;
-    const slides = track.querySelectorAll<HTMLElement>('[data-banner-slide]');
-    const target = slides[index];
-    if (!target) return;
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const nextLeft = Math.min(target.offsetLeft, maxScroll);
-    track.scrollTo({ left: nextLeft, behavior: 'smooth' });
-    setActiveSlide(index);
-  }, []);
-
-  useEffect(() => {
-    if (paused || bannerCount <= 1) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      const track = bannerTrackRef.current;
-      if (!track) return;
-      const slides = track.querySelectorAll<HTMLElement>('[data-banner-slide]');
-      if (slides.length <= 1) return;
-
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
-      if (atEnd) {
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-        setActiveSlide(0);
-        return;
-      }
-
-      setActiveSlide((prev) => {
-        const nextIdx = (prev + 1) % slides.length;
-        const target = slides[nextIdx];
-        if (target) {
-          const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-          track.scrollTo({ left: Math.min(target.offsetLeft, maxScroll), behavior: 'smooth' });
-        }
-        return nextIdx;
-      });
-    }, AUTO_SLIDE_MS);
-    return () => window.clearInterval(timer);
-  }, [paused, bannerCount]);
 
   useEffect(() => {
     if (!highlightedCourseId) return;
     const timer = window.setTimeout(() => setHighlightedCourseId(null), 2600);
     return () => window.clearTimeout(timer);
   }, [highlightedCourseId]);
-
-  const handleBannerScroll = () => {
-    const track = bannerTrackRef.current;
-    if (!track) return;
-    const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-banner-slide]'));
-    if (slides.length === 0) return;
-    let closestIdx = 0;
-    let minDist = Infinity;
-    for (let i = 0; i < slides.length; i++) {
-      const dist = Math.abs(slides[i].offsetLeft - track.scrollLeft);
-      if (dist < minDist) {
-        minDist = dist;
-        closestIdx = i;
-      }
-    }
-    setActiveSlide(closestIdx);
-  };
 
   const publishedCourses = state.courses.filter((c) => c.status === 'published');
   const paidCourses = publishedCourses
@@ -174,133 +101,14 @@ export default function StudentHomeView({
     }, 60);
   };
 
-  const prevBanner = () => {
-    if (bannerCount <= 1) return;
-    scrollBannerToIndex((activeSlide - 1 + bannerCount) % bannerCount);
-  };
-
-  const nextBanner = () => {
-    if (bannerCount <= 1) return;
-    scrollBannerToIndex((activeSlide + 1) % bannerCount);
-  };
-
   return (
     <div className="space-y-7">
-      {/* Section 1: Banner Promo Landscape Image-Only Clickable Auto-Slide */}
-      {bannerCount > 0 && (
-        <section
-          aria-label="Banner promo"
-          aria-roledescription="carousel"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={() => setPaused(false)}
-          onTouchStart={() => setPaused(true)}
-          onTouchEnd={() => setPaused(false)}
-          className="relative"
-        >
-          <div
-            ref={bannerTrackRef}
-            onScroll={handleBannerScroll}
-            className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth"
-          >
-            {activeBanners.map((banner) => {
-              const sizeCls =
-                bannerCount === 1
-                  ? 'w-full max-w-[780px]'
-                  : 'w-full sm:w-[82%] md:w-[68%] xl:w-[50%] 2xl:w-[46%]';
-              const frameCls = `group relative block shrink-0 snap-start overflow-hidden rounded-[18px] border border-[#042c60]/12 bg-[#edf5ff] aspect-[16/7] sm:aspect-[21/8] max-h-[170px] sm:max-h-[195px] lg:max-h-[210px] ${sizeCls}`;
-
-              const imgEl = (
-                <img
-                  src={banner.imageUrl}
-                  alt={banner.title}
-                  width="960"
-                  height="365"
-                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
-                />
-              );
-
-              if (banner.targetType === 'external' && banner.externalUrl.trim()) {
-                return (
-                  <a
-                    key={banner.id}
-                    data-banner-slide
-                    href={banner.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={banner.title}
-                    title={banner.title}
-                    className={frameCls}
-                  >
-                    {imgEl}
-                  </a>
-                );
-              }
-
-              return (
-                <button
-                  key={banner.id}
-                  data-banner-slide
-                  type="button"
-                  onClick={() => handleBannerCourseClick(banner.targetCourseId)}
-                  aria-label={banner.title}
-                  title={banner.title}
-                  className={`${frameCls} p-0 text-left`}
-                >
-                  {imgEl}
-                </button>
-              );
-            })}
-          </div>
-
-          {bannerCount > 1 && (
-            <div className="mt-2.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1" role="tablist" aria-label="Indikator banner promo">
-                {activeBanners.map((banner, idx) => {
-                  const current = idx === activeSlide;
-                  return (
-                    <button
-                      key={banner.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={current}
-                      aria-label={`Banner ${idx + 1}: ${banner.title}`}
-                      onClick={() => scrollBannerToIndex(idx)}
-                      className="flex h-9 items-center justify-center px-1"
-                    >
-                      <span
-                        className={`block h-2 rounded-full transition-all duration-300 ${
-                          current ? 'w-6 bg-[#042c60]' : 'w-2 bg-[#042c60]/25 hover:bg-[#042c60]/50'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={prevBanner}
-                  aria-label="Banner sebelumnya"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-[#042c60] transition-colors hover:bg-[#edf5ff]"
-                >
-                  {PortalIcons.chevronLeft({ className: 'h-4 w-4' })}
-                </button>
-                <button
-                  type="button"
-                  onClick={nextBanner}
-                  aria-label="Banner berikutnya"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#042c60]/20 bg-white text-[#042c60] transition-colors hover:bg-[#edf5ff]"
-                >
-                  {PortalIcons.chevronRight({ className: 'h-4 w-4' })}
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
+      {/* Banner full-width: menempel ke tepi area konten, titik progres di tengah bawah */}
+      <BannerCarousel
+        banners={activeBanners}
+        onCourseBanner={(b) => handleBannerCourseClick(b.targetCourseId)}
+        className="-mx-4 -mt-6 border-b-2 border-[#042c60] sm:-mx-6 lg:-mx-8 lg:-mt-7"
+      />
 
       {/* Section 2: Lanjutkan Kelas (Compact Horizontal Rail) */}
       <section aria-labelledby="continue-learning-heading">
@@ -317,7 +125,7 @@ export default function StudentHomeView({
               <button
                 type="button"
                 onClick={scrollToProducts}
-                className="mt-3.5 inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#042c60] px-5 text-xs font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                className="mt-3.5 inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#042c60] px-5 text-xs font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
               >
                 Pilih Produk Kelas
               </button>
@@ -392,7 +200,7 @@ export default function StudentHomeView({
                     >
                       <div
                         className={`h-full rounded-full transition-[width] duration-300 ${
-                          progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#0b7ab8]'
+                          progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#2b8fe6]'
                         }`}
                         style={{ width: `${progress.percent}%` }}
                       />
@@ -404,7 +212,7 @@ export default function StudentHomeView({
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course.id)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#042c60] px-3.5 text-xs font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#042c60] px-3.5 text-xs font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
                       >
                         {PortalIcons.playCircle({ className: 'h-3.5 w-3.5' })}
                         <span>{progress.percent === 100 ? 'Ulangi' : 'Lanjut'}</span>
@@ -437,7 +245,7 @@ export default function StudentHomeView({
                   onClick={() => setSelectedCategory(category)}
                   className={`min-h-[38px] rounded-full border px-3.5 text-xs font-bold transition-colors ${
                     active
-                      ? 'border-[#042c60] bg-[#042c60] text-[#ffe95c]'
+                      ? 'border-[#042c60] bg-[#042c60] text-[#ffd83d]'
                       : 'border-[#7a92ad]/65 bg-white text-[#042c60] hover:bg-[#edf5ff]'
                   }`}
                 >
@@ -505,7 +313,7 @@ export default function StudentHomeView({
                   id={`product-card-${course.id}`}
                   className={`flex w-[242px] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border bg-white transition-shadow sm:w-[260px] ${
                     highlighted
-                      ? 'border-[#042c60] ring-2 ring-[#ffe95c] ring-offset-2'
+                      ? 'border-[#042c60] ring-2 ring-[#ffd83d] ring-offset-2'
                       : 'border-[#042c60]/12'
                   }`}
                 >
@@ -517,7 +325,7 @@ export default function StudentHomeView({
                       height="292"
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe95c]">
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffd83d]">
                       {course.category}
                     </span>
                     {owned && (
@@ -556,7 +364,7 @@ export default function StudentHomeView({
                         <button
                           type="button"
                           onClick={() => onOpenCourse(course.id)}
-                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#042c60] px-3 text-xs font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#042c60] px-3 text-xs font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
                         >
                           {PortalIcons.playCircle({ className: 'h-3.5 w-3.5' })}
                           <span>Lanjut Belajar</span>
@@ -575,7 +383,7 @@ export default function StudentHomeView({
                           <button
                             type="button"
                             onClick={onOpenCart}
-                            className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#042c60] px-3 text-xs font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                            className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#042c60] px-3 text-xs font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
                           >
                             {PortalIcons.cart({ className: 'h-3.5 w-3.5' })}
                             <span>Keranjang</span>
@@ -603,7 +411,7 @@ export default function StudentHomeView({
                           <button
                             type="button"
                             onClick={() => onBuyNow(course.id)}
-                            className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-3 text-xs font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                            className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-3 text-xs font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
                           >
                             Beli Sekarang
                           </button>

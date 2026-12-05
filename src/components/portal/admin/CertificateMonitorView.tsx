@@ -113,7 +113,7 @@ export default function CertificateMonitorView({
           </div>
           <button
             type="submit"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-5 text-xs font-bold text-[#ffe95c] hover:bg-[#032244]"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[#042c60] px-5 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
           >
             Simpan Data Penandatangan
           </button>
@@ -203,7 +203,7 @@ export default function CertificateMonitorView({
                 <button
                   type="button"
                   onClick={() => void downloadCertificatePng(cert)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffe95c] hover:bg-[#032244]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#042c60] px-4 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
                 >
                   {PortalIcons.download({ className: 'h-4 w-4' })}
                   <span>Unduh PNG</span>

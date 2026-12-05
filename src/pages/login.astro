@@ -9,10 +9,21 @@ import LoginPortal from '../components/portal/LoginPortal';
   description="Masuk ke Dashboard Peserta atau Dashboard Admin Santri Pedia untuk mengakses video pembelajaran, progres belajar, sertifikat otomatis, dan pengelolaan kelas."
 >
   <Header />
-  <main>
-    <section class="geo bg-[#edf5ff]">
-      <div class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 lg:py-16">
-        <LoginPortal client:load />
+  <!-- main ditarik ke atas agar header melayang di atas kanvas langit, sama seperti beranda -->
+  <main class="-mt-16">
+    <section class="relative overflow-hidden border-b-2 border-dashed border-[#042c60]/15 bg-[#d3e7fb] pt-16">
+      <div class="relative mx-auto max-w-[1300px] px-4 pb-20 pt-14 sm:px-6 lg:pt-20">
+        <div class="text-center">
+          <p class="mono-badge max-sm:text-[12px]">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            <span>rekaman, modul &amp; sertifikat di satu akun</span>
+          </p>
+          <h1 class="font-display mt-7 text-[40px] sm:text-[60px]">Masuk, lalu <span class="hl">lanjut belajar.</span></h1>
+          <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed">Gunakan email atau nomor WhatsApp yang terdaftar saat membeli kelas.</p>
+        </div>
+        <div class="mt-12">
+          <LoginPortal client:load />
+        </div>
       </div>
     </section>
   </main>

@@ -38,7 +38,7 @@ export default function MyCoursesView({
               <button
                 type="button"
                 onClick={onBrowseProducts}
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
               >
                 Jelajahi Produk Kelas di Home
               </button>
@@ -74,7 +74,7 @@ export default function MyCoursesView({
                       height="306"
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe95c]">
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffd83d]">
                       {course.category}
                     </span>
                     {cert && (
@@ -115,7 +115,7 @@ export default function MyCoursesView({
                       >
                         <div
                           className={`h-full rounded-full transition-[width] duration-300 ${
-                            progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#0b7ab8]'
+                            progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#2b8fe6]'
                           }`}
                           style={{ width: `${progress.percent}%` }}
                         />
@@ -126,7 +126,7 @@ export default function MyCoursesView({
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course.id)}
-                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#042c60] px-3.5 text-xs font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#042c60] px-3.5 text-xs font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
                       >
                         {PortalIcons.playCircle({ className: 'h-3.5 w-3.5' })}
                         <span>

@@ -103,7 +103,7 @@ export default function StudentManagerView({ state, onGrantCourse }: StudentMana
                             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
                               <div
                                 className={`h-full rounded-full ${
-                                  progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#0b7ab8]'
+                                  progress.percent === 100 ? 'bg-[#0e603b]' : 'bg-[#2b8fe6]'
                                 }`}
                                 style={{ width: `${progress.percent}%` }}
                               />
@@ -139,7 +139,7 @@ export default function StudentManagerView({ state, onGrantCourse }: StudentMana
                       onClick={() => {
                         if (chosenGrant) onGrantCourse(student.id, chosenGrant);
                       }}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-4 text-xs font-bold text-[#042c60] hover:bg-[#042c60] hover:text-[#ffe95c]"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-4 text-xs font-bold text-[#042c60] hover:bg-[#042c60] hover:text-[#ffd83d]"
                     >
                       Aktifkan Akses Kelas
                     </button>

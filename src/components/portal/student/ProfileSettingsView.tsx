@@ -171,7 +171,7 @@ export default function ProfileSettingsView({
 
           <button
             type="submit"
-            className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffe95c] transition-colors hover:bg-[#032244]"
+            className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#042c60] px-6 text-sm font-bold text-[#ffd83d] transition-colors hover:bg-[#032244]"
           >
             Simpan Perubahan Profil
           </button>
@@ -255,7 +255,7 @@ export default function ProfileSettingsView({
 
           <button
             type="submit"
-            className="inline-flex min-h-[46px] items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-6 text-sm font-bold text-[#042c60] transition-colors hover:bg-[#042c60] hover:text-[#ffe95c]"
+            className="inline-flex min-h-[46px] items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-6 text-sm font-bold text-[#042c60] transition-colors hover:bg-[#042c60] hover:text-[#ffd83d]"
           >
             Perbarui Kata Sandi
           </button>
