@@ -29,6 +29,7 @@ export default function CoursePlayerView({
   const progress = getCourseProgress(course, enrollment);
   const certificate = state.certificates.find((c) => c.userId === userId && c.courseId === course.id);
 
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [activeVideoId, setActiveVideoId] = useState<string>(() => {
     if (enrollment?.lastWatchedVideoId && course.videos.some((v) => v.id === enrollment.lastWatchedVideoId)) {
       return enrollment.lastWatchedVideoId;
@@ -38,6 +39,7 @@ export default function CoursePlayerView({
   });
 
   useEffect(() => {
+    if (activeVideoId === '__intro__') return;
     if (!course.videos.some((v) => v.id === activeVideoId)) {
       setActiveVideoId(course.videos[0]?.id ?? '');
     }
@@ -141,33 +143,68 @@ export default function CoursePlayerView({
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0 space-y-5">
-          <YouTubeLessonPlayer
-            video={activeVideo}
-            playlistUrl={course.youtubePlaylistUrl}
-            isWatched={activeWatched}
-            onToggleWatched={(force) => {
-              if (activeVideo) onToggleWatched(course.id, activeVideo.id, force);
-            }}
-          />
-
-          <div className="rounded-[20px] border border-[#042c60]/12 bg-white p-5">
-            <h3 className="text-base font-bold text-[#042c60]">Tentang {course.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#47617f]">{course.description}</p>
-            {course.youtubePlaylistUrl && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#042c60]/18 pt-4 text-xs font-semibold text-[#47617f]">
-                <span>Tautan playlist YouTube kelas:</span>
-                <a
-                  href={course.youtubePlaylistUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-bold text-[#0b5e8a] underline underline-offset-2"
-                >
-                  <span>Buka Playlist di YouTube</span>
-                  {PortalIcons.external({ className: 'h-3.5 w-3.5' })}
-                </a>
+          {activeVideoId === '__intro__' ? (
+            <>
+              <div className="overflow-hidden rounded-[20px] border border-[#042c60]/12 bg-[#042c60]">
+                {(() => {
+                  const listMatch = course.youtubePlaylistUrl.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+                  const playlistEmbed = listMatch ? `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}` : '';
+                  return playlistEmbed ? (
+                    <iframe
+                      src={playlistEmbed}
+                      title={`Playlist ${course.title}`}
+                      className="aspect-video w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <div className="flex aspect-video items-center justify-center p-6 text-center text-sm font-semibold text-white/80">
+                      Playlist YouTube belum tersedia untuk kelas ini.
+                    </div>
+                  );
+                })()}
               </div>
-            )}
-          </div>
+
+              <div className="rounded-[20px] border border-[#042c60]/12 bg-white p-5">
+                <h3 className="text-base font-bold text-[#042c60]">{course.introTitle?.trim() || `Introduction · Tentang ${course.title}`}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#47617f]">{course.description}</p>
+                {course.youtubePlaylistUrl && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#042c60]/18 pt-4 text-xs font-semibold text-[#47617f]">
+                    <span>Tautan playlist YouTube kelas:</span>
+                    <a
+                      href={course.youtubePlaylistUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-bold text-[#0b5e8a] underline underline-offset-2"
+                    >
+                      <span>Buka Playlist di YouTube</span>
+                      {PortalIcons.external({ className: 'h-3.5 w-3.5' })}
+                    </a>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <YouTubeLessonPlayer
+                video={activeVideo}
+                playlistUrl={course.youtubePlaylistUrl}
+                isWatched={activeWatched}
+                onToggleWatched={(force) => {
+                  if (activeVideo) onToggleWatched(course.id, activeVideo.id, force);
+                }}
+              />
+
+              <div className="rounded-[20px] border border-[#042c60]/12 bg-white p-5">
+                <h3 className="text-base font-bold text-[#042c60]">
+                  {activeVideo?.description ? 'Deskripsi Materi' : `Tentang ${course.title}`}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#47617f]">
+                  {activeVideo?.description || course.description}
+                </p>
+              </div>
+            </>
+          )}
         </div>
 
         <aside aria-label="Daftar materi video" className="min-w-0 rounded-[20px] border border-[#042c60]/12 bg-white p-4 sm:p-5 xl:self-start">
@@ -184,13 +221,68 @@ export default function CoursePlayerView({
             </p>
           ) : (
             <ol className="mt-3 space-y-2">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideoId('__intro__')}
+                  className={`flex w-full items-center justify-between gap-2 rounded-[14px] border p-3 text-left transition ${
+                    activeVideoId === '__intro__'
+                      ? 'border-[#042c60] bg-[#fff3b0]/70'
+                      : 'border-[#042c60]/10 bg-[#fbfdff] hover:bg-[#edf5ff]'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-extrabold text-[#042c60]">{course.introTitle?.trim() || 'Introduction · Playlist Kelas'}</span>
+                    <span className="mt-0.5 block text-xs font-medium text-[#47617f]">
+                      Perkenalan kelas &amp; akses playlist
+                    </span>
+                  </span>
+                </button>
+              </li>
+
               {course.videos.map((video, index) => {
                 const watched = Boolean(enrollment?.watchedVideoIds.includes(video.id));
-                const current = activeVideo?.id === video.id;
+                const current = activeVideoId !== '__intro__' && activeVideo?.id === video.id;
+                const prevSection = index > 0 ? course.videos[index - 1]?.section?.trim() : '';
+                const currSection = video.section?.trim() ?? '';
+                const showSectionHeader = currSection && currSection !== prevSection;
+                const isCollapsed = currSection ? Boolean(collapsedSections[currSection]) : false;
+                const sectionVideos = currSection
+                  ? course.videos.filter((v) => (v.section?.trim() ?? '') === currSection)
+                  : [];
+                const sectionWatched = sectionVideos.filter((v) =>
+                  Boolean(enrollment?.watchedVideoIds.includes(v.id)),
+                ).length;
+                const sectionPercent =
+                  sectionVideos.length > 0 ? Math.round((sectionWatched / sectionVideos.length) * 100) : 0;
+
                 return (
-                  <li key={video.id}>
+                  <li
+                    key={video.id}
+                    className={`space-y-1.5 ${showSectionHeader ? 'mt-3 border-t-2 border-dashed border-[#042c60]/20 pt-3' : ''}`}
+                  >
+                    {showSectionHeader && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedSections((prev) => ({ ...prev, [currSection]: !prev[currSection] }))
+                        }
+                        className="flex w-full items-center justify-between gap-2 rounded-[10px] bg-[#edf5ff] px-3 py-2 text-left text-xs font-extrabold text-[#042c60] transition hover:bg-[#d3e7fb]"
+                      >
+                        <span className="truncate">{currSection}</span>
+                        <span className="flex shrink-0 items-center gap-2">
+                          <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#0b5e8a]">
+                            {sectionPercent}%
+                          </span>
+                          <span className="text-[11px]">{isCollapsed ? '▸' : '▾'}</span>
+                        </span>
+                      </button>
+                    )}
+                    {!isCollapsed && (
                     <div
                       className={`flex items-stretch gap-2 rounded-[14px] border p-2 transition-colors ${
+                        currSection ? 'ml-2 rounded-l-none border-l-4 border-l-[#2b8fe6]/60' : ''
+                      } ${
                         current
                           ? 'border-[#042c60] bg-[#edf5ff]'
                           : 'border-[#042c60]/10 bg-white hover:bg-[#f4f9ff]'
@@ -239,6 +331,7 @@ export default function CoursePlayerView({
                         {PortalIcons.checkCircle({ className: 'h-5 w-5' })}
                       </button>
                     </div>
+                    )}
                   </li>
                 );
               })}

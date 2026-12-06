@@ -24,6 +24,8 @@ interface DraftVideoRow {
   title: string;
   youtubeUrl: string;
   durationLabel: string;
+  description?: string;
+  section?: string;
 }
 
 function emptyCourseDraft(): CourseInput {
@@ -36,6 +38,7 @@ function emptyCourseDraft(): CourseInput {
     schedule: 'Akses rekaman kapan saja',
     description: '',
     youtubePlaylistUrl: '',
+    introTitle: '',
     coverImage: '/images/kelas-nahwu.jpg',
     status: 'published',
     videos: [{ title: 'Pertemuan 1: Pengantar Materi', youtubeUrl: '', durationLabel: '15:00' }],
@@ -49,6 +52,11 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [editingCourse, setEditingCourse] = useState<PortalCourse | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [savedNotice, setSavedNotice] = useState(false);
+  const [introTitle, setIntroTitle] = useState('Introduction · Playlist Kelas');
   const [deletingCourse, setDeletingCourse] = useState<PortalCourse | null>(null);
 
   const [form, setForm] = useState<CourseInput>(emptyCourseDraft);
@@ -65,7 +73,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
       }
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+  return () => document.removeEventListener('keydown', onKey);
   }, [modalOpen, deletingCourse]);
 
   const monthKey = (iso: string) => (iso ? iso.slice(0, 7) : '');
@@ -87,7 +95,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
     if (selectedMonth !== 'all' && monthKey(c.createdAt) !== selectedMonth) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return (
+  return (
       c.title.toLowerCase().includes(q) ||
       c.category.toLowerCase().includes(q) ||
       c.description.toLowerCase().includes(q)
@@ -113,7 +121,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
   };
 
   const sortIndicator = (key: NonNullable<typeof sortKey>) =>
-    sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ' ↕';
+    sortKey === key ? (sortDir === 'asc' ? ' â†‘' : ' â†“') : ' â†•';
 
   const sorted = [...filtered].sort((a, b) => {
     if (!sortKey) return 0;
@@ -131,6 +139,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
     setEditingCourse(null);
     setForm(emptyCourseDraft());
     setFormError(null);
+    setActiveVideoIdx(0);
     setModalOpen(true);
   };
 
@@ -145,6 +154,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
       schedule: course.schedule,
       description: course.description,
       youtubePlaylistUrl: course.youtubePlaylistUrl,
+      introTitle: course.introTitle ?? '',
       coverImage: course.coverImage,
       status: course.status,
       videos: course.videos.map((v) => ({
@@ -152,9 +162,12 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
         title: v.title,
         youtubeUrl: v.youtubeUrl,
         durationLabel: v.durationLabel,
+        description: v.description ?? '',
+        section: v.section ?? '',
       })),
     });
     setFormError(null);
+    setActiveVideoIdx(0);
     setModalOpen(true);
   };
 
@@ -163,6 +176,19 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
       ...prev,
       videos: prev.videos.map((row, i) => (i === idx ? { ...row, ...patch } : row)),
     }));
+  };
+
+  const moveVideoRow = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= form.videos.length) return;
+    setForm((prev) => {
+      const next = [...prev.videos];
+      const [item] = next.splice(idx, 1);
+      next.splice(target, 0, item);
+      return { ...prev, videos: next };
+    });
+    if (activeVideoIdx === idx) setActiveVideoIdx(target);
+    else if (activeVideoIdx === target) setActiveVideoIdx(idx);
   };
 
   const addVideoRow = () => {
@@ -212,6 +238,9 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
 
     if (editingCourse) {
       onUpdate(editingCourse.id, form);
+      setSavedNotice(true);
+      window.setTimeout(() => setSavedNotice(false), 2500);
+      return;
     } else {
       onCreate(form);
     }
@@ -220,6 +249,449 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
 
   const inputCls =
     'mt-1 w-full rounded-[12px] border border-[#647c99]/75 bg-white px-3.5 py-2.5 text-sm font-medium text-[#042c60] placeholder:text-[#47617f]/80 focus:border-[#042c60] focus:outline-none';
+
+  if (modalOpen && editingCourse) {
+    return (
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="sticky top-20 z-30 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border-2 border-[#042c60] bg-white/95 px-4 py-3 shadow-md backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={() => {
+              setModalOpen(false);
+              setEditingCourse(null);
+            }}
+            className="inline-flex items-center gap-2 rounded-full border border-[#042c60]/25 bg-white px-4 py-2 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            <span>Kembali ke Daftar Kelas</span>
+          </button>
+          <p className="hidden truncate text-sm font-extrabold text-[#042c60] md:block">{form.title}</p>
+          <div className="flex items-center gap-2">
+            {savedNotice && (
+              <span className="rounded-full bg-[#dff7ec] px-3 py-1 text-xs font-bold text-[#0e603b]">
+                ✓ Perubahan tersimpan
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setSettingsModalOpen(true)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#042c60] bg-white px-4 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
+            >
+              <span>⚙ Pengaturan Kelas</span>
+            </button>
+            <button
+              type="submit"
+              className="inline-flex min-h-[40px] items-center rounded-full bg-[#042c60] px-5 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
+            >
+              Simpan Perubahan
+            </button>
+          </div>
+        </div>
+
+        {formError && (
+          <div role="alert" className="rounded-[12px] border border-[#991b1b]/30 bg-[#fee2e2] px-4 py-3 text-sm font-semibold text-[#991b1b]">
+            {formError}
+          </div>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-[1.45fr_0.85fr]">
+          <div className="space-y-5">
+            {activeVideoIdx === -1 ? (
+              <>
+                <div className="overflow-hidden rounded-[18px] border border-[#042c60]/15 bg-[#042c60]">
+                  {(() => {
+                    const listMatch = form.youtubePlaylistUrl.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+                    const playlistEmbed = listMatch ? `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}` : '';
+                    return playlistEmbed ? (
+                      <iframe
+                        src={playlistEmbed}
+                        title={`Playlist ${form.title}`}
+                        className="aspect-video w-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <div className="flex aspect-video items-center justify-center p-6 text-center text-sm font-semibold text-white/80">
+                        Tempel link Playlist YouTube Kelas di bawah untuk menampilkan preview playlist
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                <div className="rounded-[18px] border border-[#042c60]/15 bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#47617f]">
+                    Introduction · Playlist Kelas
+                  </p>
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <label htmlFor="intro-title-input" className="block text-xs font-bold text-[#042c60]">
+                        Judul Introduction
+                      </label>
+                      <input
+                        id="intro-title-input"
+                        type="text"
+                        value={form.introTitle ?? ''}
+                        onChange={(e) => setForm({ ...form, introTitle: e.target.value })}
+                        placeholder="Introduction · Playlist Kelas"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="intro-playlist-url" className="block text-xs font-bold text-[#042c60]">
+                        Link Playlist YouTube Kelas
+                      </label>
+                      <input
+                        id="intro-playlist-url"
+                        type="url"
+                        value={form.youtubePlaylistUrl}
+                        onChange={(e) => setForm({ ...form, youtubePlaylistUrl: e.target.value })}
+                        placeholder="https://www.youtube.com/playlist?list=..."
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="intro-course-desc" className="block text-xs font-bold text-[#042c60]">
+                        Perkenalan Kelas (Tentang Kelas)
+                      </label>
+                      <textarea
+                        id="intro-course-desc"
+                        rows={3}
+                        required
+                        value={form.description}
+                        onChange={(e) => setForm({ ...form, description: e.target.value })}
+                        placeholder="Jelaskan kelas ini tentang apa, target peserta, dan manfaatnya..."
+                        className={inputCls}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (() => {
+              const currentVideo = form.videos[activeVideoIdx] ?? form.videos[0];
+              const match = currentVideo?.youtubeUrl.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{6,})/);
+              const embedUrl = match ? `https://www.youtube.com/embed/${match[1]}` : '';
+              return (
+                <>
+                  <div className="overflow-hidden rounded-[18px] border border-[#042c60]/15 bg-[#042c60]">
+                    {embedUrl ? (
+                      <iframe
+                        src={embedUrl}
+                        title={currentVideo?.title || 'Preview Video'}
+                        className="aspect-video w-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <div className="flex aspect-video items-center justify-center text-sm font-semibold text-white/80">
+                        Tempel link YouTube yang valid untuk melihat preview video
+                      </div>
+                    )}
+                  </div>
+
+                  {currentVideo && (
+                    <div className="rounded-[18px] border border-[#042c60]/15 bg-white p-5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#47617f]">
+                        Edit Video {activeVideoIdx + 1} dari {form.videos.length}
+                      </p>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="block text-xs font-bold text-[#042c60]">Bab / Bagian (Opsional)</label>
+                          <input
+                            type="text"
+                            value={currentVideo.section ?? ''}
+                            onChange={(e) => updateVideoRow(activeVideoIdx, { section: e.target.value })}
+                            onBlur={(e) => {
+                              const sec = e.target.value.trim();
+                              if (!sec) return;
+                              const key = sec.toLowerCase();
+                              const lastMatchIdx = form.videos.reduce(
+                                (acc, v, i) => (i !== activeVideoIdx && (v.section?.trim().toLowerCase() ?? '') === key ? i : acc),
+                                -1,
+                              );
+                              if (lastMatchIdx === -1) return;
+                              setForm((prev) => {
+                                const next = [...prev.videos];
+                                const [item] = next.splice(activeVideoIdx, 1);
+                                const insertAt = lastMatchIdx > activeVideoIdx ? lastMatchIdx : lastMatchIdx + 1;
+                                next.splice(insertAt, 0, item);
+                                return { ...prev, videos: next };
+                              });
+                              setActiveVideoIdx(lastMatchIdx > activeVideoIdx ? lastMatchIdx : lastMatchIdx + 1);
+                            }}
+                            placeholder="Misal: Bab 1: Pengantar"
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#042c60]">Judul Video</label>
+                          <input
+                            type="text"
+                            required
+                            value={currentVideo.title}
+                            onChange={(e) => updateVideoRow(activeVideoIdx, { title: e.target.value })}
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#042c60]">Link YouTube Video</label>
+                          <input
+                            type="url"
+                            required
+                            value={currentVideo.youtubeUrl}
+                            onChange={(e) => updateVideoRow(activeVideoIdx, { youtubeUrl: e.target.value })}
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#042c60]">Durasi</label>
+                          <input
+                            type="text"
+                            required
+                            value={currentVideo.durationLabel}
+                            onChange={(e) => updateVideoRow(activeVideoIdx, { durationLabel: e.target.value })}
+                            className={inputCls}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+
+            {activeVideoIdx !== -1 && (
+            <div className="rounded-[18px] border border-[#042c60]/15 bg-white p-5">
+              <label htmlFor="edit-video-desc-inline" className="block text-base font-bold text-[#042c60]">
+                {`Deskripsi Materi (${activeVideoIdx + 1})`}
+              </label>
+              <textarea
+                id="edit-video-desc-inline"
+                rows={3}
+                value={form.videos[activeVideoIdx]?.description ?? ''}
+                onChange={(e) => updateVideoRow(activeVideoIdx, { description: e.target.value })}
+                placeholder="Tulis ringkasan atau catatan untuk materi video ini..."
+                className={inputCls}
+              />
+            </div>
+            )}
+          </div>
+
+          <aside className="flex flex-col justify-between rounded-[18px] border-2 border-[#042c60] bg-white p-5 lg:sticky lg:top-20 lg:h-[calc(100vh-6.5rem)]">
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-[#042c60]">
+                  Daftar Video Materi ({form.videos.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addVideoRow();
+                    setActiveVideoIdx(form.videos.length);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60] bg-white px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#edf5ff]"
+                >
+                  {PortalIcons.plus({ className: 'h-3 w-3' })}
+                  <span>Tambah</span>
+                </button>
+              </div>
+
+              <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveVideoIdx(-1)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-[12px] border p-3 text-left transition ${
+                    activeVideoIdx === -1
+                      ? 'border-[#042c60] bg-[#fff3b0]/70'
+                      : 'border-[#042c60]/15 bg-[#fbfdff] hover:bg-[#edf5ff]'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-extrabold text-[#042c60]">{form.introTitle?.trim() || 'Introduction · Playlist Kelas'}</p>
+                    <p className="mt-0.5 text-[11px] text-[#47617f]">Perkenalan kelas &amp; akses playlist</p>
+                  </div>
+                </button>
+
+                {form.videos.map((row, idx) => {
+                  const prevSection = idx > 0 ? form.videos[idx - 1]?.section?.trim() : '';
+                  const currSection = row.section?.trim() ?? '';
+                  const showSectionHeader = currSection && currSection !== prevSection;
+                  const isCollapsed = currSection ? Boolean(collapsedSections[currSection]) : false;
+                  return (
+                    <div key={idx} className={`space-y-1.5 ${showSectionHeader ? 'mt-3 border-t-2 border-dashed border-[#042c60]/20 pt-3' : ''}`}>
+                      {showSectionHeader && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCollapsedSections((prev) => ({ ...prev, [currSection]: !prev[currSection] }))
+                          }
+                          className="flex w-full items-center justify-between rounded-[10px] bg-[#edf5ff] px-3 py-2 text-left text-xs font-extrabold text-[#042c60] transition hover:bg-[#d3e7fb]"
+                        >
+                          <span>{currSection}</span>
+                          <span className="text-[11px]">{isCollapsed ? '▸' : '▾'}</span>
+                        </button>
+                      )}
+                      {!isCollapsed && (
+                      <div
+                        onClick={() => setActiveVideoIdx(idx)}
+                        className={`flex cursor-pointer items-center justify-between gap-2 rounded-[12px] border p-3 transition ${
+                          currSection ? 'ml-2 rounded-l-none border-l-4 border-l-[#2b8fe6]/60' : ''
+                        } ${
+                          activeVideoIdx === idx
+                            ? 'border-[#042c60] bg-[#edf5ff]'
+                            : 'border-[#042c60]/15 bg-white hover:bg-[#f7fbff]'
+                        }`}
+                      >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-[#042c60]">
+                        {idx + 1}. {row.title || 'Video tanpa judul'}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-[#47617f]">{row.durationLabel}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => moveVideoRow(idx, -1)}
+                        disabled={idx === 0}
+                        aria-label={`Geser video ${idx + 1} ke atas`}
+                        className="inline-flex h-8 w-7 items-center justify-center rounded-[8px] border border-[#042c60]/20 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff] disabled:opacity-30"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveVideoRow(idx, 1)}
+                        disabled={idx === form.videos.length - 1}
+                        aria-label={`Geser video ${idx + 1} ke bawah`}
+                        className="inline-flex h-8 w-7 items-center justify-center rounded-[8px] border border-[#042c60]/20 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff] disabled:opacity-30"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeVideoRow(idx);
+                          if (activeVideoIdx >= idx && activeVideoIdx > 0) {
+                            setActiveVideoIdx(activeVideoIdx - 1);
+                          }
+                        }}
+                        disabled={form.videos.length <= 1}
+                        aria-label={`Hapus video ${idx + 1}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#991b1b]/25 text-[#991b1b] hover:bg-[#fee2e2] disabled:opacity-40"
+                      >
+                        {PortalIcons.trash({ className: 'h-3.5 w-3.5' })}
+                      </button>
+                    </div>
+                    </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-[#042c60]/10 pt-4">
+              <button
+                type="submit"
+                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] hover:bg-[#032244]"
+              >
+                Simpan Perubahan
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        {settingsModalOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#042c60]/60 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-modal-title"
+            onClick={() => setSettingsModalOpen(false)}
+          >
+            <div
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[20px] border-2 border-[#042c60] bg-white p-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-[#042c60]/15 pb-3">
+                <h3 id="settings-modal-title" className="text-lg font-bold text-[#042c60]">
+                  Pengaturan Data Kelas
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSettingsModalOpen(false)}
+                  className="rounded-full border border-[#042c60]/20 px-3 py-1 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
+                >
+                  Selesai
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="edit-course-title" className="block text-xs font-bold text-[#47617f]">Judul Kelas</label>
+                  <input id="edit-course-title" type="text" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="edit-course-cat" className="block text-xs font-bold text-[#47617f]">Kategori</label>
+                    <input id="edit-course-cat" type="text" required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls} />
+                  </div>
+                  <div>
+                    <label htmlFor="edit-course-level" className="block text-xs font-bold text-[#47617f]">Tingkat</label>
+                    <input id="edit-course-level" type="text" required value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className={inputCls} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="edit-course-format" className="block text-xs font-bold text-[#47617f]">Format</label>
+                    <select id="edit-course-format" value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value as CourseFormat })} className={inputCls}>
+                      <option value="Video Eksklusif">Video Eksklusif</option>
+                      <option value="Live Zoom + Rekaman">Live Zoom + Rekaman</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="edit-course-status" className="block text-xs font-bold text-[#47617f]">Status</label>
+                    <select id="edit-course-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as CourseStatus })} className={inputCls}>
+                      <option value="published">Terbit</option>
+                      <option value="draft">Draf</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="edit-course-price" className="block text-xs font-bold text-[#47617f]">Harga (Rp)</label>
+                  <input id="edit-course-price" type="number" min={0} required value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} className={inputCls} />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#47617f]">Ganti Gambar Sampul</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === 'string') {
+                          setForm((prev) => ({ ...prev, coverImage: reader.result as string }));
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    className="mt-1 w-full rounded-[12px] border border-[#647c99]/75 bg-white px-3 py-2 text-xs font-medium text-[#042c60] file:mr-3 file:rounded-[8px] file:border-0 file:bg-[#042c60] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#ffd83d]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="edit-course-desc" className="block text-xs font-bold text-[#47617f]">Tentang Kelas</label>
+                  <textarea id="edit-course-desc" rows={3} required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inputCls} />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </form>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -304,7 +776,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                     kelas{sortIndicator('title')}
                   </button>
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">format · tingkat</th>
+                <th scope="col" className="px-4 py-3 font-medium">format Â· tingkat</th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">
                   <button type="button" onClick={() => toggleSort('price')} className="hover:underline">
                     harga{sortIndicator('price')}
@@ -396,7 +868,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
         </div>
       )}
 
-      {modalOpen && (
+      {modalOpen && !editingCourse && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
           role="dialog"

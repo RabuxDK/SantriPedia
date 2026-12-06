@@ -48,6 +48,8 @@ export interface CourseVideo {
   youtubeUrl: string;
   youtubeId: string | null;
   durationLabel: string;
+  description?: string;
+  section?: string;
   order: number;
 }
 
@@ -62,6 +64,7 @@ export interface PortalCourse {
   schedule: string;
   description: string;
   youtubePlaylistUrl: string;
+  introTitle?: string;
   coverImage: string;
   status: CourseStatus;
   videos: CourseVideo[];
@@ -141,6 +144,7 @@ export interface CourseInput {
   schedule: string;
   description: string;
   youtubePlaylistUrl: string;
+  introTitle?: string;
   coverImage: string;
   status: CourseStatus;
   videos: Array<{
@@ -148,6 +152,8 @@ export interface CourseInput {
     title: string;
     youtubeUrl: string;
     durationLabel: string;
+    description?: string;
+    section?: string;
   }>;
 }
 

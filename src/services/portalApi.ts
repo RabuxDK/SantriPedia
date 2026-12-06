@@ -475,6 +475,10 @@ export function createCourse(input: CourseInput): PortalStoreState {
         youtubeUrl: v.youtubeUrl.trim(),
         youtubeId: parsed.videoId,
         durationLabel: v.durationLabel.trim() || '10:00',
+        description: v.description?.trim() ?? '',
+        section: v.section?.trim() ?? '',
+        description: v.description?.trim() || '',
+        section: v.section?.trim() || '',
         order: idx + 1,
       };
     });
@@ -490,6 +494,7 @@ export function createCourse(input: CourseInput): PortalStoreState {
     schedule: input.schedule.trim() || 'Akses rekaman kapan saja',
     description: input.description.trim(),
     youtubePlaylistUrl: input.youtubePlaylistUrl.trim(),
+    introTitle: input.introTitle?.trim() || '',
     coverImage: input.coverImage.trim() || '/images/kelas-nahwu.jpg',
     status: input.status,
     videos,
@@ -516,6 +521,10 @@ export function updateCourse(courseId: string, input: CourseInput): PortalStoreS
         youtubeUrl: v.youtubeUrl.trim(),
         youtubeId: parsed.videoId,
         durationLabel: v.durationLabel.trim() || '10:00',
+        description: v.description?.trim() ?? '',
+        section: v.section?.trim() ?? '',
+        description: v.description?.trim() || '',
+        section: v.section?.trim() || '',
         order: idx + 1,
       };
     });
@@ -532,6 +541,7 @@ export function updateCourse(courseId: string, input: CourseInput): PortalStoreS
           schedule: input.schedule.trim() || c.schedule,
           description: input.description.trim(),
           youtubePlaylistUrl: input.youtubePlaylistUrl.trim(),
+    introTitle: input.introTitle?.trim() || '',
           coverImage: input.coverImage.trim() || c.coverImage,
           status: input.status,
           videos,
