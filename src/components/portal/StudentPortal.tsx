@@ -22,6 +22,7 @@ import CoursePlayerView from './student/CoursePlayerView';
 import MyCoursesView from './student/MyCoursesView';
 import ProfileSettingsView from './student/ProfileSettingsView';
 import StudentHomeView from './student/StudentHomeView';
+import CourseDetailView from './student/CourseDetailView';
 import TransactionsView from './student/TransactionsView';
 
 type StudentTab = 'home' | 'courses' | 'certificates' | 'transactions' | 'profile';
@@ -54,6 +55,7 @@ export default function StudentPortal() {
   const [userId, setUserId] = useState<string>(DEMO_STUDENT_ID);
   const [activeTab, setActiveTab] = useState<StudentTab>('home');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [detailCourseId, setDetailCourseId] = useState<string | null>(null);
   const [cartCourseIds, setCartCourseIds] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [previewCert, setPreviewCert] = useState<IssuedCertificate | null>(null);
@@ -295,12 +297,45 @@ export default function StudentPortal() {
           />
         ) : (
           <>
-            {activeTab === 'home' && (
+            {activeTab === 'home' && detailCourseId ? (
+              (() => {
+                const detailCourse = store.courses.find((c) => c.id === detailCourseId);
+                if (!detailCourse) {
+                  setDetailCourseId(null);
+                  return null;
+                }
+                const hasPending = store.transactions.some(
+                  (t) => t.userId === currentUser.id && t.courseId === detailCourse.id && t.status === 'pending',
+                );
+                return (
+                  <CourseDetailView
+                    state={store}
+                    userId={currentUser.id}
+                    course={detailCourse}
+                    inCart={validCartIds.includes(detailCourse.id)}
+                    hasPendingTransaction={hasPending}
+                    onBack={() => setDetailCourseId(null)}
+                    onOpenCourse={(id) => {
+                      setDetailCourseId(null);
+                      setSelectedCourseId(id);
+                    }}
+                    onAddToCart={handleAddToCart}
+                    onBuyNow={handleBuyNow}
+                    onOpenCart={() => setCartOpen(true)}
+                    onGoTransactions={() => {
+                      setDetailCourseId(null);
+                      setActiveTab('transactions');
+                    }}
+                  />
+                );
+              })()
+            ) : activeTab === 'home' && (
               <StudentHomeView
                 state={store}
                 userId={currentUser.id}
                 cartCourseIds={validCartIds}
                 onOpenCourse={(id) => setSelectedCourseId(id)}
+                onViewDetail={(id) => setDetailCourseId(id)}
                 onAddToCart={handleAddToCart}
                 onRemoveFromCart={handleRemoveFromCart}
                 onBuyNow={handleBuyNow}
@@ -310,11 +345,44 @@ export default function StudentPortal() {
               />
             )}
 
-            {activeTab === 'courses' && (
+            {activeTab === 'courses' && detailCourseId ? (
+              (() => {
+                const detailCourse = store.courses.find((c) => c.id === detailCourseId);
+                if (!detailCourse) {
+                  setDetailCourseId(null);
+                  return null;
+                }
+                const hasPending = store.transactions.some(
+                  (t) => t.userId === currentUser.id && t.courseId === detailCourse.id && t.status === 'pending',
+                );
+                return (
+                  <CourseDetailView
+                    state={store}
+                    userId={currentUser.id}
+                    course={detailCourse}
+                    inCart={validCartIds.includes(detailCourse.id)}
+                    hasPendingTransaction={hasPending}
+                    onBack={() => setDetailCourseId(null)}
+                    onOpenCourse={(id) => {
+                      setDetailCourseId(null);
+                      setSelectedCourseId(id);
+                    }}
+                    onAddToCart={handleAddToCart}
+                    onBuyNow={handleBuyNow}
+                    onOpenCart={() => setCartOpen(true)}
+                    onGoTransactions={() => {
+                      setDetailCourseId(null);
+                      setActiveTab('transactions');
+                    }}
+                  />
+                );
+              })()
+            ) : activeTab === 'courses' && (
               <MyCoursesView
                 state={store}
                 userId={currentUser.id}
                 onOpenCourse={(id) => setSelectedCourseId(id)}
+                onViewDetail={(id) => setDetailCourseId(id)}
                 onPreviewCertificate={(cert) => setPreviewCert(cert)}
                 onBrowseProducts={handleBrowseProducts}
               />

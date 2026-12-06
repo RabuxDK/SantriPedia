@@ -17,7 +17,7 @@ const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
         <path d="M52 19.5 H72 M52 38.5 H72" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
       </g>
     </svg>
-    <div class="flex flex-1 items-center gap-2 rounded-[14px] border border-[#042c60]/15 bg-[#fbfdff]/90 bg-[linear-gradient(90deg,#ffd83d_0,#fff1a8_60px,rgba(251,253,255,0)_280px)] py-2 pl-3 pr-2 backdrop-blur-md sm:gap-3 sm:pl-4 lg:rounded-l-none lg:border-l-0 lg:pl-7">
+    <div class="flex flex-1 items-center gap-2 rounded-[14px] border-[1.4px] border-[#042c60] bg-[#fbfdff]/90 bg-[linear-gradient(90deg,#ffd83d_0,#fff1a8_60px,rgba(251,253,255,0)_280px)] py-2 pl-3 pr-2 backdrop-blur-md sm:gap-3 sm:pl-4 lg:rounded-l-none lg:border-l-0 lg:pl-7">
       <a href="/" class="flex min-w-0 items-center gap-3">
         <img src={site.logo} alt="Logo Santri Pedia" class="h-10 w-10 shrink-0 rounded-full object-cover" width="40" height="40" />
         <span class="text-[17px] font-bold tracking-tight">Santri Pedia</span>
@@ -26,7 +26,7 @@ const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
       <nav aria-label="Navigasi" class="ml-auto hidden items-center gap-7 text-[15px] font-semibold lg:flex">
         {navLinks.map((l) => <a href={l.href} class="underline-offset-4 hover:underline">{l.label}</a>)}
       </nav>
-      <a href="/login" class="ml-4 hidden min-h-[42px] items-center rounded-[8px] bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] shadow-[0_1px_2px_rgba(0,0,0,.08)] transition hover:bg-[#032244] lg:inline-flex">Daftar</a>
+      <a href="/login?tab=register" class="ml-4 hidden min-h-[42px] items-center rounded-[8px] bg-[#042c60] px-5 text-sm font-bold text-[#ffd83d] shadow-[0_1px_2px_rgba(0,0,0,.08)] transition hover:bg-[#032244] lg:inline-flex">Daftar</a>
       <div class="ml-auto flex shrink-0 items-center lg:ml-0">
         <button id="burger-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="burger-menu" class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[8px] border border-[#042c60]/15 bg-white text-[#042c60] transition hover:border-[#2b8fe6]">
           <svg id="burger-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-5 w-5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" /></svg>
@@ -50,7 +50,7 @@ const menuLinks = [{ label: 'Beranda', href: '/' }, ...navLinks];
       <div class="mt-2 border-t border-dashed border-[#042c60]/15 px-1 pb-1 pt-3">
         <div class="flex gap-2">
           <a href="/login" class="burger-link inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full border-2 border-[#042c60] px-4 text-sm font-bold text-[#042c60] transition hover:bg-[#042c60] hover:text-[#ffe95c]">Login</a>
-          <a href="/daftar" class="burger-link inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-4 text-sm font-bold text-[#ffe95c] transition hover:bg-[#032244]">Daftar</a>
+          <a href="/login?tab=register" class="burger-link inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-[#042c60] px-4 text-sm font-bold text-[#ffe95c] transition hover:bg-[#032244]">Daftar</a>
         </div>
         <div class="mt-2.5 grid grid-cols-2 gap-2">
           <a href="/dashboard" class="burger-link inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#edf5ff] px-3 text-xs font-bold text-[#042c60] transition hover:bg-[#ddf4ff]">Portal Peserta</a>

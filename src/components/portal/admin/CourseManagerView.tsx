@@ -44,6 +44,9 @@ function emptyCourseDraft(): CourseInput {
 
 export default function CourseManagerView({ state, onCreate, onUpdate, onDelete }: CourseManagerViewProps) {
   const [query, setQuery] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState<string>('all');
+  const [sortKey, setSortKey] = useState<'title' | 'price' | 'videos' | 'students' | 'revenue' | 'status' | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [editingCourse, setEditingCourse] = useState<PortalCourse | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [deletingCourse, setDeletingCourse] = useState<PortalCourse | null>(null);
@@ -65,7 +68,23 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
     return () => document.removeEventListener('keydown', onKey);
   }, [modalOpen, deletingCourse]);
 
+  const monthKey = (iso: string) => (iso ? iso.slice(0, 7) : '');
+  const formatMonthLabel = (ym: string) => {
+    const [y, m] = ym.split('-');
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const idx = Number(m) - 1;
+    return `${names[idx] ?? m} ${y}`;
+  };
+
+  const availableMonths = Array.from(
+    new Set([
+      ...state.courses.map((c) => monthKey(c.createdAt)),
+      ...state.transactions.map((t) => monthKey(t.createdAt)),
+    ].filter(Boolean))
+  ).sort((a, b) => b.localeCompare(a));
+
   const filtered = state.courses.filter((c) => {
+    if (selectedMonth !== 'all' && monthKey(c.createdAt) !== selectedMonth) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -73,6 +92,39 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
       c.category.toLowerCase().includes(q) ||
       c.description.toLowerCase().includes(q)
     );
+  });
+
+  const paidTxInMonth = state.transactions.filter(
+    (t) => t.status === 'paid' && (selectedMonth === 'all' || monthKey(t.createdAt) === selectedMonth)
+  );
+  const totalRevenue = paidTxInMonth.reduce((sum, t) => sum + t.amount, 0);
+  const courseRevenue = (courseId: string) =>
+    paidTxInMonth.filter((t) => t.courseId === courseId).reduce((sum, t) => sum + t.amount, 0);
+  const enrolledStudentCount = (courseId: string) =>
+    state.users.filter((u) => u.role === 'student' && hasPaidCourseAccess(state, u.id, courseId)).length;
+
+  const toggleSort = (key: NonNullable<typeof sortKey>) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir(key === 'title' || key === 'status' ? 'asc' : 'desc');
+    }
+  };
+
+  const sortIndicator = (key: NonNullable<typeof sortKey>) =>
+    sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ' ↕';
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (!sortKey) return 0;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    if (sortKey === 'title') return a.title.localeCompare(b.title) * dir;
+    if (sortKey === 'status') return a.status.localeCompare(b.status) * dir;
+    if (sortKey === 'price') return (a.price - b.price) * dir;
+    if (sortKey === 'videos') return (a.videos.length - b.videos.length) * dir;
+    if (sortKey === 'students') return (enrolledStudentCount(a.id) - enrolledStudentCount(b.id)) * dir;
+    if (sortKey === 'revenue') return (courseRevenue(a.id) - courseRevenue(b.id)) * dir;
+    return 0;
   });
 
   const openCreate = () => {
@@ -166,30 +218,40 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
     setModalOpen(false);
   };
 
-  const enrolledStudentCount = (courseId: string) =>
-    state.users.filter((u) => u.role === 'student' && hasPaidCourseAccess(state, u.id, courseId)).length;
-
   const inputCls =
     'mt-1 w-full rounded-[12px] border border-[#647c99]/75 bg-white px-3.5 py-2.5 text-sm font-medium text-[#042c60] placeholder:text-[#47617f]/80 focus:border-[#042c60] focus:outline-none';
 
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#47617f]">
-            {PortalIcons.search({ className: 'h-4 w-4' })}
-          </span>
-          <label htmlFor="course-search" className="sr-only">
-            Cari kelas
-          </label>
-          <input
-            id="course-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari judul atau kategori kelas..."
-            className="min-h-[44px] w-full rounded-full border border-[#647c99]/75 bg-white pl-10 pr-4 text-sm font-medium text-[#042c60] placeholder:text-[#47617f]/80 focus:border-[#042c60] focus:outline-none"
-          />
+        <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-sm">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#47617f]">
+              {PortalIcons.search({ className: 'h-4 w-4' })}
+            </span>
+            <label htmlFor="course-search" className="sr-only">
+              Cari kelas
+            </label>
+            <input
+              id="course-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari judul atau kategori kelas..."
+              className="min-h-[44px] w-full rounded-full border border-[#647c99]/75 bg-white pl-10 pr-4 text-sm font-medium text-[#042c60] placeholder:text-[#47617f]/80 focus:border-[#042c60] focus:outline-none"
+            />
+          </div>
+          <select
+            aria-label="Filter per bulan"
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="min-h-[44px] rounded-full border border-[#647c99]/75 bg-white px-4 text-sm font-semibold text-[#042c60] focus:border-[#042c60] focus:outline-none"
+          >
+            <option value="all">Semua Bulan</option>
+            {availableMonths.map((ym) => (
+              <option key={ym} value={ym}>{formatMonthLabel(ym)}</option>
+            ))}
+          </select>
         </div>
 
         <button
@@ -200,6 +262,26 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
           {PortalIcons.plus({ className: 'h-4 w-4' })}
           <span>Tambah Kelas Baru</span>
         </button>
+      </div>
+
+      {/* Ringkasan Total & Data Per Bulan */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-[12px] border border-[#042c60]/15 bg-white p-4">
+          <p className="font-mono text-[11px] text-[#47617f]">total kelas</p>
+          <p className="mt-1 text-2xl font-bold text-[#042c60]">{filtered.length}</p>
+        </div>
+        <div className="rounded-[12px] border border-[#042c60]/15 bg-white p-4">
+          <p className="font-mono text-[11px] text-[#47617f]">total video</p>
+          <p className="mt-1 text-2xl font-bold text-[#042c60]">{filtered.reduce((s, c) => s + c.videos.length, 0)}</p>
+        </div>
+        <div className="rounded-[12px] border border-[#042c60]/15 bg-white p-4">
+          <p className="font-mono text-[11px] text-[#47617f]">total peserta</p>
+          <p className="mt-1 text-2xl font-bold text-[#042c60]">{filtered.reduce((s, c) => s + enrolledStudentCount(c.id), 0)}</p>
+        </div>
+        <div className="rounded-[12px] border border-[#042c60]/15 bg-[#fff3b0]/60 p-4">
+          <p className="font-mono text-[11px] text-[#47617f]">pendapatan ({selectedMonth === 'all' ? 'total' : formatMonthLabel(selectedMonth)})</p>
+          <p className="mt-1 text-xl font-bold text-[#042c60]">{formatRupiah(totalRevenue)}</p>
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -217,17 +299,42 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
             <caption className="sr-only">Daftar kelas ({filtered.length})</caption>
             <thead>
               <tr className="border-b-2 border-[#042c60] bg-[#d3e7fb]/60 font-mono text-[12px] text-[#042c60]">
-                <th scope="col" className="px-4 py-3 font-medium">kelas</th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  <button type="button" onClick={() => toggleSort('title')} className="hover:underline">
+                    kelas{sortIndicator('title')}
+                  </button>
+                </th>
                 <th scope="col" className="px-4 py-3 font-medium">format · tingkat</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">harga</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">video</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">peserta</th>
-                <th scope="col" className="px-4 py-3 font-medium">status</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  <button type="button" onClick={() => toggleSort('price')} className="hover:underline">
+                    harga{sortIndicator('price')}
+                  </button>
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  <button type="button" onClick={() => toggleSort('videos')} className="hover:underline">
+                    video{sortIndicator('videos')}
+                  </button>
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  <button type="button" onClick={() => toggleSort('students')} className="hover:underline">
+                    peserta{sortIndicator('students')}
+                  </button>
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  <button type="button" onClick={() => toggleSort('revenue')} className="hover:underline">
+                    pendapatan{sortIndicator('revenue')}
+                  </button>
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  <button type="button" onClick={() => toggleSort('status')} className="hover:underline">
+                    status{sortIndicator('status')}
+                  </button>
+                </th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y-2 divide-dotted divide-[#042c60]/20">
-              {filtered.map((course) => (
+              {sorted.map((course) => (
                 <tr key={course.id} className="hover:bg-[#f7fbff]">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -251,6 +358,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                   <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#042c60]">{formatRupiah(course.price)}</td>
                   <td className="px-4 py-3 text-right font-mono text-[#042c60]">{course.videos.length}</td>
                   <td className="px-4 py-3 text-right font-mono text-[#042c60]">{enrolledStudentCount(course.id)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#042c60]">{formatRupiah(courseRevenue(course.id))}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-[6px] px-2.5 py-1 text-[11px] font-bold ${
@@ -403,18 +511,32 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                   <label htmlFor="course-cover" className="block text-sm font-bold text-[#042c60]">
                     Gambar Sampul
                   </label>
-                  <select
-                    id="course-cover"
-                    value={form.coverImage}
-                    onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                    className={inputCls}
-                  >
-                    {COVER_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="mt-1 flex items-center gap-3">
+                    {form.coverImage && (
+                      <img
+                        src={form.coverImage}
+                        alt="Preview sampul"
+                        className="h-11 w-20 shrink-0 rounded-[8px] border border-[#042c60]/20 object-cover"
+                      />
+                    )}
+                    <input
+                      id="course-cover"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setForm((prev) => ({ ...prev, coverImage: reader.result as string }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                      className="w-full rounded-[12px] border border-[#647c99]/75 bg-white px-3 py-2 text-xs font-medium text-[#042c60] file:mr-3 file:rounded-[8px] file:border-0 file:bg-[#042c60] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#ffd83d] hover:file:bg-[#032244] focus:border-[#042c60] focus:outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>

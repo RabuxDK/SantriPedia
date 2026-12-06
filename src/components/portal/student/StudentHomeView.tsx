@@ -11,6 +11,7 @@ interface StudentHomeViewProps {
   userId: string;
   cartCourseIds: string[];
   onOpenCourse: (courseId: string) => void;
+  onViewDetail?: (courseId: string) => void;
   onAddToCart: (courseId: string) => void;
   onRemoveFromCart: (courseId: string) => void;
   onBuyNow: (courseId: string) => void;
@@ -24,6 +25,7 @@ export default function StudentHomeView({
   userId,
   cartCourseIds,
   onOpenCourse,
+  onViewDetail,
   onAddToCart,
   onRemoveFromCart,
   onBuyNow,
@@ -311,13 +313,17 @@ export default function StudentHomeView({
                 <article
                   key={course.id}
                   id={`product-card-${course.id}`}
-                  className={`flex w-[242px] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border bg-white transition-shadow sm:w-[260px] ${
+                  onClick={() => onViewDetail?.(course.id)}
+                  className={`flex w-[252px] shrink-0 cursor-pointer snap-start flex-col overflow-hidden rounded-[16px] border bg-white transition-all hover:border-[#042c60]/40 hover:shadow-md sm:w-[272px] ${
                     highlighted
                       ? 'border-[#042c60] ring-2 ring-[#ffd83d] ring-offset-2'
                       : 'border-[#042c60]/12'
                   }`}
                 >
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#edf5ff]">
+                  <div
+                    onClick={() => onViewDetail?.(course.id)}
+                    className="group relative aspect-[16/9] w-full cursor-pointer overflow-hidden bg-[#edf5ff]"
+                  >
                     <img
                       src={course.coverImage}
                       alt={`Sampul ${course.title}`}
@@ -352,14 +358,23 @@ export default function StudentHomeView({
                     <p className="truncate text-[11px] font-semibold text-[#47617f]">
                       {course.videos.length} video · {course.level}
                     </p>
-                    <h3 className="mt-0.5 line-clamp-1 text-[15px] font-bold text-[#042c60]">{course.title}</h3>
+                    <h3 className="mt-0.5 line-clamp-1 text-[15px] font-bold text-[#042c60]">
+                      <button type="button" onClick={() => onViewDetail?.(course.id)} className="text-left hover:underline">
+                        {course.title}
+                      </button>
+                    </h3>
+                    <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#47617f]">
+                      <span className="text-[#b45309]">★ 4.9</span>
+                      <span>·</span>
+                      <span>{state.users.filter((u) => u.role === 'student' && hasPaidCourseAccess(state, u.id, course.id)).length} peserta</span>
+                    </div>
                     <p className="mt-1 line-clamp-2 flex-1 text-xs leading-relaxed text-[#47617f]">
                       {course.description}
                     </p>
 
                     <p className="mt-2.5 text-base font-extrabold text-[#042c60]">{formatRupiah(course.price)}</p>
 
-                    <div className="mt-3 flex gap-1.5">
+                    <div className="mt-3 flex gap-1.5" onClick={(e) => e.stopPropagation()}>
                       {owned ? (
                         <button
                           type="button"

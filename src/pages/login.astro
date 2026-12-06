@@ -5,8 +5,8 @@ import Footer from '../components/Footer.astro';
 import LoginPortal from '../components/portal/LoginPortal';
 ---
 <Layout
-  title="Login Portal | Santri Pedia"
-  description="Masuk ke Dashboard Peserta atau Dashboard Admin Santri Pedia untuk mengakses video pembelajaran, progres belajar, sertifikat otomatis, dan pengelolaan kelas."
+  title="Masuk & Daftar | Santri Pedia"
+  description="Masuk ke Dashboard Peserta atau daftar kelas baru Santri Pedia untuk mengakses video pembelajaran, progres belajar, dan sertifikat."
 >
   <Header />
   <!-- main ditarik ke atas agar header melayang di atas kanvas langit, sama seperti beranda -->
@@ -18,8 +18,8 @@ import LoginPortal from '../components/portal/LoginPortal';
             <span aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
             <span>rekaman, modul &amp; sertifikat di satu akun</span>
           </p>
-          <h1 class="font-display mt-7 text-[40px] sm:text-[60px]">Masuk, lalu <span class="hl">lanjut belajar.</span></h1>
-          <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed">Gunakan email atau nomor WhatsApp yang terdaftar saat membeli kelas.</p>
+          <h1 class="font-display mt-7 text-[40px] sm:text-[60px]">Masuk atau <span class="hl">daftar kelas.</span></h1>
+          <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed">Masuk dengan akun yang sudah terdaftar, atau daftar kelas baru langsung dari sini.</p>
         </div>
         <div class="mt-12">
           <LoginPortal client:load />

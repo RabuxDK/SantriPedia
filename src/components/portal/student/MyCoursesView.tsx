@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { getCourseProgress, hasPaidCourseAccess } from '../../../services/portalApi';
 import type { IssuedCertificate, PortalStoreState } from '../../../types/portal';
 import HorizontalRail from '../HorizontalRail';
@@ -7,6 +8,7 @@ interface MyCoursesViewProps {
   state: PortalStoreState;
   userId: string;
   onOpenCourse: (courseId: string) => void;
+  onViewDetail?: (courseId: string) => void;
   onPreviewCertificate: (cert: IssuedCertificate) => void;
   onBrowseProducts: () => void;
 }
@@ -15,12 +17,17 @@ export default function MyCoursesView({
   state,
   userId,
   onOpenCourse,
+  onViewDetail,
   onPreviewCertificate,
   onBrowseProducts,
 }: MyCoursesViewProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const paidCourses = state.courses.filter(
     (c) => c.status === 'published' && hasPaidCourseAccess(state, userId, c.id),
   );
+  const categories = ['Semua', ...Array.from(new Set(paidCourses.map((c) => c.category)))];
+  const filteredPaidCourses =
+    selectedCategory === 'Semua' ? paidCourses : paidCourses.filter((c) => c.category === selectedCategory);
 
   return (
     <div className="space-y-5">
@@ -45,16 +52,35 @@ export default function MyCoursesView({
             </div>
           </div>
         ) : (
-          <HorizontalRail
-            ariaLabel="Kelas yang Sudah Dibeli"
-            scrollStep={280}
-            headerLeft={
-              <h2 id="owned-courses-heading" className="font-display text-lg text-[#042c60] sm:text-xl">
-                Kelas yang Sudah Dibeli ({paidCourses.length})
-              </h2>
-            }
-          >
-            {paidCourses.map((course) => {
+          <div className="space-y-4">
+            {categories.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter kategori kelas yang dibeli">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                      selectedCategory === cat
+                        ? 'bg-[#042c60] text-[#ffd83d]'
+                        : 'border border-[#042c60]/15 bg-white text-[#042c60] hover:bg-[#edf5ff]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+            <HorizontalRail
+              ariaLabel="Kelas yang Sudah Dibeli"
+              scrollStep={280}
+              headerLeft={
+                <h2 id="owned-courses-heading" className="font-display text-lg text-[#042c60] sm:text-xl">
+                  Kelas yang Sudah Dibeli ({filteredPaidCourses.length})
+                </h2>
+              }
+            >
+              {filteredPaidCourses.map((course) => {
               const enrollment = state.enrollments.find((e) => e.userId === userId && e.courseId === course.id);
               const progress = getCourseProgress(course, enrollment);
               const cert = state.certificates.find((c) => c.userId === userId && c.courseId === course.id);
@@ -64,7 +90,8 @@ export default function MyCoursesView({
               return (
                 <article
                   key={course.id}
-                  className="flex w-[252px] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border border-[#042c60]/12 bg-white sm:w-[272px]"
+                  onClick={() => onViewDetail?.(course.id)}
+                  className="flex w-[252px] shrink-0 cursor-pointer snap-start flex-col overflow-hidden rounded-[16px] border border-[#042c60]/12 bg-white transition-all hover:border-[#042c60]/40 hover:shadow-md sm:w-[272px]"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#edf5ff]">
                     <img
@@ -90,6 +117,11 @@ export default function MyCoursesView({
                       {course.format} · {course.level}
                     </p>
                     <h3 className="mt-0.5 line-clamp-1 text-[15px] font-bold text-[#042c60]">{course.title}</h3>
+                    <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#47617f]">
+                      <span className="text-[#b45309]">★ 4.9</span>
+                      <span>·</span>
+                      <span>{state.users.filter((u) => u.role === 'student' && hasPaidCourseAccess(state, u.id, course.id)).length} peserta</span>
+                    </div>
                     <p className="mt-1 line-clamp-1 text-xs font-medium text-[#47617f]">
                       {progress.percent === 100
                         ? `Seluruh ${progress.totalCount} video selesai`
@@ -122,7 +154,7 @@ export default function MyCoursesView({
                       </div>
                     </div>
 
-                    <div className="mt-auto flex items-center gap-2 pt-3.5">
+                    <div className="mt-auto flex items-center gap-2 pt-3.5" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course.id)}
@@ -153,6 +185,16 @@ export default function MyCoursesView({
               );
             })}
           </HorizontalRail>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={onBrowseProducts}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-[#042c60] bg-white px-6 text-sm font-bold text-[#042c60] transition-colors hover:bg-[#042c60] hover:text-[#ffd83d]"
+            >
+              Lihat Kelas Lain
+            </button>
+          </div>
+          </div>
         )}
       </section>
     </div>

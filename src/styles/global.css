@@ -26,7 +26,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; font-family: var(--font-sans); overflow-x: clip; }
-  body { background: var(--color-paper); color: var(--color-navy); overflow-x: hidden; }
+  body { background: var(--color-paper); color: var(--color-navy); overflow-x: clip; }
   a[href], button:not(:disabled), summary, select:not(:disabled), label[for], input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"]), [role="switch"]:not([aria-disabled="true"]) { cursor: pointer; }
   button:disabled, select:disabled, input:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   :focus-visible { outline: 3px solid #0b5e8a; outline-offset: 2px; }
