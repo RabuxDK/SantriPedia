@@ -5,6 +5,8 @@ import { PortalIcons } from './PortalIcons';
 // Durasi tiap slide. Titik aktif terisi selama durasi ini, lalu slide maju (onAnimationEnd),
 // jadi bar progres dan perpindahan slide selalu sinkron, termasuk saat dijeda.
 const SLIDE_MS = 5000;
+// Rasio banner: 4:1 di tablet/desktop, 2:1 di mobile (sisi kiri-kanan terpotong). Ukuran anjuran untuk admin ada di BANNER_SPEC.
+export const BANNER_SPEC = { width: 1600, height: 400, safeWidth: 800 };
 
 interface BannerCarouselProps {
   banners: PromoBanner[];
@@ -46,7 +48,7 @@ export default function BannerCarousel({ banners, onCourseBanner, className = ''
   };
 
   const slideCls =
-    'relative block aspect-[16/9] w-full shrink-0 snap-start overflow-hidden bg-[#d3e7fb] p-0 sm:aspect-[21/8] lg:max-h-[440px]';
+    'relative block aspect-[2/1] w-full shrink-0 snap-start overflow-hidden bg-[#d3e7fb] p-0 sm:aspect-[4/1]';
 
   return (
     <section
@@ -65,7 +67,7 @@ export default function BannerCarousel({ banners, onCourseBanner, className = ''
               src={banner.imageUrl}
               alt={banner.title}
               width="1600"
-              height="610"
+              height="400"
               loading={i === 0 ? 'eager' : 'lazy'}
               className="h-full w-full object-cover"
             />

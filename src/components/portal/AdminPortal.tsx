@@ -5,10 +5,12 @@ import {
   createCourse,
   deleteBanner,
   deleteCourse,
+  deleteStudent,
   getPortalState,
   getSession,
   grantCourseAccessManually,
   reorderBanner,
+  revokeCourseAccess,
   signInPlaceholder,
   signOutPortal,
   subscribePortalStore,
@@ -24,6 +26,7 @@ import type {
   CourseInput,
   IssuedCertificate,
   PortalStoreState,
+  ProfileUpdateInput,
   TransactionStatus,
 } from '../../types/portal';
 import CertificateModal from './CertificateModal';
@@ -180,6 +183,22 @@ export default function AdminPortal() {
     setToast('Akses kelas berhasil diaktifkan untuk peserta tersebut.');
   };
 
+  const handleRevokeCourse = (userId: string, courseId: string) => {
+    setStore(revokeCourseAccess(userId, courseId));
+    setToast(`Akses "${store.courses.find((c) => c.id === courseId)?.title ?? 'kelas'}" dicabut.`);
+  };
+
+  const handleUpdateStudent = (userId: string, input: ProfileUpdateInput) => {
+    setStore(updateStudentProfile(userId, input));
+    setToast(`Data peserta "${input.name}" berhasil disimpan.`);
+  };
+
+  const handleDeleteStudent = (userId: string) => {
+    const target = store.users.find((u) => u.id === userId);
+    setStore(deleteStudent(userId));
+    setToast(`Peserta "${target?.name ?? 'terpilih'}" berhasil dihapus.`);
+  };
+
   const handleUpdateCertSettings = (settings: CertificateSettings) => {
     const next = updateCertificateSettings(settings);
     setStore(next);
@@ -279,7 +298,13 @@ export default function AdminPortal() {
         )}
 
         {activeTab === 'students' && (
-          <StudentManagerView state={store} onGrantCourse={handleGrantCourse} />
+          <StudentManagerView
+            state={store}
+            onGrantCourse={handleGrantCourse}
+            onRevokeCourse={handleRevokeCourse}
+            onUpdateStudent={handleUpdateStudent}
+            onDeleteStudent={handleDeleteStudent}
+          />
         )}
 
         {activeTab === 'transactions' && (

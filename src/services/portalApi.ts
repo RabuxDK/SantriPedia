@@ -439,6 +439,27 @@ export function grantCourseAccessManually(userId: string, courseId: string): Por
   return createCheckoutTransaction(userId, courseId, 'Transfer Bank', 'paid').state;
 }
 
+// Cabut akses: hapus enrollment (progres ikut hilang). Riwayat transaksi & sertifikat tetap sebagai arsip.
+export function revokeCourseAccess(userId: string, courseId: string): PortalStoreState {
+  const current = readState();
+  return writeState({
+    ...current,
+    enrollments: current.enrollments.filter((e) => !(e.userId === userId && e.courseId === courseId)),
+  });
+}
+
+// Hapus akun peserta beserta akses kelasnya. Transaksi & sertifikat disimpan sebagai arsip keuangan/penerbitan.
+export function deleteStudent(userId: string): PortalStoreState {
+  const current = readState();
+  const target = current.users.find((u) => u.id === userId);
+  if (!target || target.role !== 'student') return current;
+  return writeState({
+    ...current,
+    users: current.users.filter((u) => u.id !== userId),
+    enrollments: current.enrollments.filter((e) => e.userId !== userId),
+  });
+}
+
 export function createCourse(input: CourseInput): PortalStoreState {
   const current = readState();
   const nowIso = new Date().toISOString();

@@ -3,7 +3,6 @@ import { formatRupiah } from '../../../lib/certificate';
 import { isValidYouTubeUrl } from '../../../lib/youtube';
 import { hasPaidCourseAccess } from '../../../services/portalApi';
 import type { CourseFormat, CourseInput, CourseStatus, PortalCourse, PortalStoreState } from '../../../types/portal';
-import HorizontalRail from '../HorizontalRail';
 import { PortalIcons } from '../PortalIcons';
 
 interface CourseManagerViewProps {
@@ -213,83 +212,80 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
           </p>
         </div>
       ) : (
-        <HorizontalRail
-          ariaLabel="Daftar Kelas Admin"
-          scrollStep={300}
-          headerLeft={
-            <p className="text-xs font-bold text-[#47617f]">
-              Menampilkan {filtered.length} kelas (geser kanan/kiri untuk melihat seluruh kelas)
-            </p>
-          }
-        >
-          {filtered.map((course) => (
-            <article
-              key={course.id}
-              className="flex w-[268px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[16px] border border-[#042c60]/12 bg-white sm:w-[290px]"
-            >
-              <div>
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#edf5ff]">
-                  <img
-                    src={course.coverImage}
-                    alt={`Sampul ${course.title}`}
-                    width="580"
-                    height="326"
-                    className="h-full w-full object-cover"
-                  />
-                  <span
-                    className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      course.status === 'published'
-                        ? 'bg-[#dff7ec] text-[#0e603b]'
-                        : 'bg-[#fef3c7] text-[#854d0e]'
-                    }`}
-                  >
-                    {course.status === 'published' ? 'Terbit' : 'Draf'}
-                  </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[#042c60] px-2.5 py-0.5 text-[10px] font-bold text-[#ffd83d]">
-                    {course.category}
-                  </span>
-                </div>
-
-                <div className="p-3.5">
-                  <h2 className="truncate text-[15px] font-bold text-[#042c60]">{course.title}</h2>
-                  <p className="mt-0.5 text-sm font-extrabold text-[#042c60]">{formatRupiah(course.price)}</p>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#47617f]">{course.description}</p>
-
-                  <dl className="mt-3 grid grid-cols-2 gap-1.5 rounded-[12px] bg-[#f4f9ff] p-2.5 text-[11px]">
-                    <div>
-                      <dt className="font-medium text-[#47617f]">Video</dt>
-                      <dd className="font-bold text-[#042c60]">{course.videos.length} materi</dd>
+        <div className="overflow-x-auto rounded-[14px] border-2 border-[#042c60] bg-white">
+          <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+            <caption className="sr-only">Daftar kelas ({filtered.length})</caption>
+            <thead>
+              <tr className="border-b-2 border-[#042c60] bg-[#d3e7fb]/60 font-mono text-[12px] text-[#042c60]">
+                <th scope="col" className="px-4 py-3 font-medium">kelas</th>
+                <th scope="col" className="px-4 py-3 font-medium">format · tingkat</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">harga</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">video</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">peserta</th>
+                <th scope="col" className="px-4 py-3 font-medium">status</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y-2 divide-dotted divide-[#042c60]/20">
+              {filtered.map((course) => (
+                <tr key={course.id} className="hover:bg-[#f7fbff]">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={course.coverImage}
+                        alt=""
+                        width="96"
+                        height="54"
+                        className="h-[54px] w-[96px] shrink-0 rounded-[8px] border border-[#042c60]/15 object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#042c60]">{course.title}</p>
+                        <p className="text-xs font-medium text-[#47617f]">{course.category}</p>
+                      </div>
                     </div>
-                    <div>
-                      <dt className="font-medium text-[#47617f]">Peserta</dt>
-                      <dd className="font-bold text-[#042c60]">{enrolledStudentCount(course.id)} aktif</dd>
+                  </td>
+                  <td className="px-4 py-3 text-xs font-medium text-[#47617f]">
+                    {course.format}
+                    <span className="block">{course.level}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#042c60]">{formatRupiah(course.price)}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[#042c60]">{course.videos.length}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[#042c60]">{enrolledStudentCount(course.id)}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`rounded-[6px] px-2.5 py-1 text-[11px] font-bold ${
+                        course.status === 'published' ? 'bg-[#dff7ec] text-[#0e603b]' : 'bg-[#fef3c7] text-[#854d0e]'
+                      }`}
+                    >
+                      {course.status === 'published' ? 'Terbit' : 'Draf'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(course)}
+                        aria-label={`Edit ${course.title}`}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border-2 border-[#042c60] bg-white px-3 text-xs font-bold text-[#042c60] hover:bg-[#ffd83d]"
+                      >
+                        {PortalIcons.edit({ className: 'h-3.5 w-3.5' })}
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingCourse(course)}
+                        aria-label={`Hapus ${course.title}`}
+                        className="inline-flex min-h-[38px] items-center justify-center rounded-[8px] border-2 border-[#991b1b]/40 bg-white px-2.5 text-[#991b1b] hover:bg-[#fee2e2]"
+                      >
+                        {PortalIcons.trash({ className: 'h-4 w-4' })}
+                      </button>
                     </div>
-                  </dl>
-                </div>
-              </div>
-
-              <div className="flex gap-2 border-t border-dashed border-[#042c60]/15 px-3.5 py-3">
-                <button
-                  type="button"
-                  onClick={() => openEdit(course)}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#042c60] bg-white px-3 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
-                >
-                  {PortalIcons.edit({ className: 'h-3.5 w-3.5' })}
-                  <span>Edit</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeletingCourse(course)}
-                  aria-label={`Hapus ${course.title}`}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border border-[#991b1b]/40 bg-white px-3 text-xs font-bold text-[#991b1b] hover:bg-[#fee2e2]"
-                >
-                  {PortalIcons.trash({ className: 'h-3.5 w-3.5' })}
-                  <span>Hapus</span>
-                </button>
-              </div>
-            </article>
-          ))}
-        </HorizontalRail>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {modalOpen && (

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { BannerInput, BannerTargetType, PortalStoreState, PromoBanner } from '../../../types/portal';
-import BannerCarousel from '../BannerCarousel';
+import BannerCarousel, { BANNER_SPEC } from '../BannerCarousel';
 import { PortalIcons } from '../PortalIcons';
 
 interface BannerManagerViewProps {
@@ -89,6 +89,7 @@ export default function BannerManagerView({
   const [form, setForm] = useState<BannerInput>(emptyDraft);
   const [formError, setFormError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -108,6 +109,7 @@ export default function BannerManagerView({
     setEditingBanner(null);
     setForm(emptyDraft());
     setFormError(null);
+    setImgSize(null);
     setModalOpen(true);
   };
 
@@ -122,6 +124,7 @@ export default function BannerManagerView({
       active: banner.active,
     });
     setFormError(null);
+    setImgSize(null);
     setModalOpen(true);
   };
 
@@ -196,7 +199,7 @@ export default function BannerManagerView({
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs font-semibold text-[#47617f] sm:text-sm">
-          {activeCount} banner aktif dari {sortedBanners.length} total banner (tampil landscape gambar saja di Home Peserta).
+          {activeCount} banner aktif dari {sortedBanners.length} total banner. Ukuran anjuran <strong className="text-[#042c60]">{BANNER_SPEC.width} × {BANNER_SPEC.height} px (4:1)</strong>, teks penting di tengah.
         </p>
 
         <button
@@ -223,7 +226,7 @@ export default function BannerManagerView({
               key={banner.id}
               className="flex flex-col gap-4 rounded-[18px] border border-[#042c60]/12 bg-white p-4 lg:flex-row lg:items-center"
             >
-              <div className="relative aspect-[21/8] w-full shrink-0 overflow-hidden rounded-[12px] border border-[#042c60]/10 bg-[#edf5ff] lg:w-[320px]">
+              <div className="relative aspect-[4/1] w-full shrink-0 overflow-hidden rounded-[12px] border border-[#042c60]/10 bg-[#edf5ff] lg:w-[320px]">
                 <img
                   src={banner.imageUrl}
                   alt={banner.title}
@@ -346,12 +349,14 @@ export default function BannerManagerView({
 
             <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
               <div>
-                <p className="text-xs font-bold text-[#47617f]">Pratinjau Landscape (Tampil Gambar Saja di Home)</p>
-                <div className="mt-1.5 aspect-[21/8] w-full overflow-hidden rounded-[14px] border border-[#042c60]/15 bg-[#edf5ff]">
+                <p className="text-xs font-bold text-[#47617f]">Pratinjau desktop (4:1). Kotak putus-putus = area yang tetap terlihat di mobile (2:1).</p>
+                <div className="relative mt-1.5 aspect-[4/1] w-full overflow-hidden rounded-[14px] border border-[#042c60]/15 bg-[#edf5ff]">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/4 right-1/4 z-10 border-2 border-dashed border-[#ffd83d] shadow-[0_0_0_999px_rgba(4,44,96,.35)]" />
                   {form.imageUrl ? (
                     <img
                       src={form.imageUrl}
                       alt={form.title || 'Pratinjau banner'}
+                      onLoad={(e) => setImgSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -379,7 +384,20 @@ export default function BannerManagerView({
               </div>
 
               <div>
-                <p className="text-sm font-bold text-[#042c60]">Gambar Banner (Landscape)</p>
+                <p className="text-sm font-bold text-[#042c60]">Gambar Banner</p>
+                <div className="mt-1.5 rounded-[10px] border-2 border-dashed border-[#042c60]/25 bg-[#f7fbff] px-3.5 py-2.5 text-xs leading-relaxed text-[#47617f]">
+                  <p>
+                    Ukuran anjuran <strong className="text-[#042c60]">{BANNER_SPEC.width} × {BANNER_SPEC.height} px</strong> (rasio 4:1), JPG/PNG/WebP di bawah 500 KB.
+                    Simpan teks dan wajah di <strong className="text-[#042c60]">{BANNER_SPEC.safeWidth} px bagian tengah</strong>, karena di mobile sisi kiri dan kanan terpotong.
+                  </p>
+                  {imgSize && (
+                    <p className={`mt-1 font-bold ${Math.abs(imgSize.w / imgSize.h - 4) > 0.4 ? 'text-[#991b1b]' : 'text-[#0e603b]'}`}>
+                      Gambar ini {imgSize.w} × {imgSize.h} px (rasio {(imgSize.w / imgSize.h).toFixed(1)}:1)
+                      {Math.abs(imgSize.w / imgSize.h - 4) > 0.4 ? ', bagian atas/bawah atau samping akan terpotong.' : ', sudah pas.'}
+                      {imgSize.w < BANNER_SPEC.width && Math.abs(imgSize.w / imgSize.h - 4) <= 0.4 ? ' Resolusi di bawah anjuran, bisa tampak buram di layar lebar.' : ''}
+                    </p>
+                  )}
+                </div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {PRESET_IMAGES.map((preset) => (
                     <button
