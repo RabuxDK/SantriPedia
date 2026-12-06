@@ -19,57 +19,7 @@ const STATUS_FILTERS: Array<{ id: 'all' | TransactionStatus; label: string }> = 
 
 function StatusBadge({ status }: { status: TransactionStatus }) {
   if (status === 'paid') {
-    const handleDownloadInvoice = (trx: PortalStoreState['transactions'][number]) => {
-    const html = `<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Invoice ${trx.invoiceNumber} — Santri Pedia</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; color: #042c60; margin: 40px; }
-    .box { max-width: 640px; margin: 0 auto; border: 2px solid #042c60; border-radius: 14px; padding: 28px; }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px dashed #042c6033; padding-bottom: 16px; }
-    .brand { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 12px; color: #47617f; margin-top: 2px; }
-    .inv { text-align: right; }
-    .inv-num { font-family: monospace; font-size: 14px; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #042c6020; text-align: left; }
-    th { color: #47617f; font-size: 12px; text-transform: uppercase; }
-    .right { text-align: right; }
-    .total { font-size: 18px; font-weight: 800; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dff7ec; color: #0e603b; }
-    .foot { margin-top: 24px; font-size: 12px; color: #47617f; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div class="head">
-      <div><div class="brand">Santri Pedia</div><div class="sub">Bukti Pembayaran Resmi</div></div>
-      <div class="inv"><div class="inv-num">${trx.invoiceNumber}</div><div class="sub">${formatIndonesianDate(trx.createdAt)}</div></div>
-    </div>
-    <table>
-      <thead><tr><th>Kelas</th><th>Metode</th><th class="right">Nominal</th></tr></thead>
-      <tbody><tr><td><strong>${courseName(trx.courseId)}</strong></td><td>${trx.method}</td><td class="right"><strong>${formatRupiah(trx.amount)}</strong></td></tr></tbody>
-    </table>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
-      <span class="badge">LUNAS (BERHASIL)</span>
-      <div class="total">Total: ${formatRupiah(trx.amount)}</div>
-    </div>
-    <div class="foot">Dokumen ini dicetak dari Portal Peserta Santri Pedia sebagai bukti transaksi yang sah.</div>
-  </div>
-</body>
-</html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Invoice-${trx.invoiceNumber}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
+    return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff7ec] px-3 py-1 text-xs font-bold text-[#0e603b]">
         {PortalIcons.checkCircle({ className: 'h-3.5 w-3.5' })}
         <span>Berhasil</span>
@@ -77,113 +27,13 @@ function StatusBadge({ status }: { status: TransactionStatus }) {
     );
   }
   if (status === 'pending') {
-    const handleDownloadInvoice = (trx: PortalStoreState['transactions'][number]) => {
-    const html = `<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Invoice ${trx.invoiceNumber} — Santri Pedia</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; color: #042c60; margin: 40px; }
-    .box { max-width: 640px; margin: 0 auto; border: 2px solid #042c60; border-radius: 14px; padding: 28px; }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px dashed #042c6033; padding-bottom: 16px; }
-    .brand { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 12px; color: #47617f; margin-top: 2px; }
-    .inv { text-align: right; }
-    .inv-num { font-family: monospace; font-size: 14px; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #042c6020; text-align: left; }
-    th { color: #47617f; font-size: 12px; text-transform: uppercase; }
-    .right { text-align: right; }
-    .total { font-size: 18px; font-weight: 800; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dff7ec; color: #0e603b; }
-    .foot { margin-top: 24px; font-size: 12px; color: #47617f; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div class="head">
-      <div><div class="brand">Santri Pedia</div><div class="sub">Bukti Pembayaran Resmi</div></div>
-      <div class="inv"><div class="inv-num">${trx.invoiceNumber}</div><div class="sub">${formatIndonesianDate(trx.createdAt)}</div></div>
-    </div>
-    <table>
-      <thead><tr><th>Kelas</th><th>Metode</th><th class="right">Nominal</th></tr></thead>
-      <tbody><tr><td><strong>${courseName(trx.courseId)}</strong></td><td>${trx.method}</td><td class="right"><strong>${formatRupiah(trx.amount)}</strong></td></tr></tbody>
-    </table>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
-      <span class="badge">LUNAS (BERHASIL)</span>
-      <div class="total">Total: ${formatRupiah(trx.amount)}</div>
-    </div>
-    <div class="foot">Dokumen ini dicetak dari Portal Peserta Santri Pedia sebagai bukti transaksi yang sah.</div>
-  </div>
-</body>
-</html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Invoice-${trx.invoiceNumber}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
+    return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef3c7] px-3 py-1 text-xs font-bold text-[#854d0e]">
         {PortalIcons.clock({ className: 'h-3.5 w-3.5' })}
         <span>Pending</span>
       </span>
     );
   }
-  const handleDownloadInvoice = (trx: PortalStoreState['transactions'][number]) => {
-    const html = `<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Invoice ${trx.invoiceNumber} — Santri Pedia</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; color: #042c60; margin: 40px; }
-    .box { max-width: 640px; margin: 0 auto; border: 2px solid #042c60; border-radius: 14px; padding: 28px; }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px dashed #042c6033; padding-bottom: 16px; }
-    .brand { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 12px; color: #47617f; margin-top: 2px; }
-    .inv { text-align: right; }
-    .inv-num { font-family: monospace; font-size: 14px; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #042c6020; text-align: left; }
-    th { color: #47617f; font-size: 12px; text-transform: uppercase; }
-    .right { text-align: right; }
-    .total { font-size: 18px; font-weight: 800; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dff7ec; color: #0e603b; }
-    .foot { margin-top: 24px; font-size: 12px; color: #47617f; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div class="head">
-      <div><div class="brand">Santri Pedia</div><div class="sub">Bukti Pembayaran Resmi</div></div>
-      <div class="inv"><div class="inv-num">${trx.invoiceNumber}</div><div class="sub">${formatIndonesianDate(trx.createdAt)}</div></div>
-    </div>
-    <table>
-      <thead><tr><th>Kelas</th><th>Metode</th><th class="right">Nominal</th></tr></thead>
-      <tbody><tr><td><strong>${courseName(trx.courseId)}</strong></td><td>${trx.method}</td><td class="right"><strong>${formatRupiah(trx.amount)}</strong></td></tr></tbody>
-    </table>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
-      <span class="badge">LUNAS (BERHASIL)</span>
-      <div class="total">Total: ${formatRupiah(trx.amount)}</div>
-    </div>
-    <div class="foot">Dokumen ini dicetak dari Portal Peserta Santri Pedia sebagai bukti transaksi yang sah.</div>
-  </div>
-</body>
-</html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Invoice-${trx.invoiceNumber}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fee2e2] px-3 py-1 text-xs font-bold text-[#991b1b]">
       {PortalIcons.xCircle({ className: 'h-3.5 w-3.5' })}
@@ -206,54 +56,155 @@ export default function TransactionsView({
   const courseName = (courseId: string) =>
     state.courses.find((c) => c.id === courseId)?.title ?? 'Kelas tidak ditemukan';
 
+  const buyer = state.users.find((u) => u.id === userId);
+
   const handleDownloadInvoice = (trx: PortalStoreState['transactions'][number]) => {
-    const html = `<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Invoice ${trx.invoiceNumber} — Santri Pedia</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; color: #042c60; margin: 40px; }
-    .box { max-width: 640px; margin: 0 auto; border: 2px solid #042c60; border-radius: 14px; padding: 28px; }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px dashed #042c6033; padding-bottom: 16px; }
-    .brand { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 12px; color: #47617f; margin-top: 2px; }
-    .inv { text-align: right; }
-    .inv-num { font-family: monospace; font-size: 14px; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #042c6020; text-align: left; }
-    th { color: #47617f; font-size: 12px; text-transform: uppercase; }
-    .right { text-align: right; }
-    .total { font-size: 18px; font-weight: 800; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dff7ec; color: #0e603b; }
-    .foot { margin-top: 24px; font-size: 12px; color: #47617f; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div class="head">
-      <div><div class="brand">Santri Pedia</div><div class="sub">Bukti Pembayaran Resmi</div></div>
-      <div class="inv"><div class="inv-num">${trx.invoiceNumber}</div><div class="sub">${formatIndonesianDate(trx.createdAt)}</div></div>
-    </div>
-    <table>
-      <thead><tr><th>Kelas</th><th>Metode</th><th class="right">Nominal</th></tr></thead>
-      <tbody><tr><td><strong>${courseName(trx.courseId)}</strong></td><td>${trx.method}</td><td class="right"><strong>${formatRupiah(trx.amount)}</strong></td></tr></tbody>
-    </table>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
-      <span class="badge">LUNAS (BERHASIL)</span>
-      <div class="total">Total: ${formatRupiah(trx.amount)}</div>
-    </div>
-    <div class="foot">Dokumen ini dicetak dari Portal Peserta Santri Pedia sebagai bukti transaksi yang sah.</div>
-  </div>
-</body>
-</html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Invoice-${trx.invoiceNumber}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const canvas = document.createElement('canvas');
+    const w = 900;
+    const h = 620;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const triggerDownload = () => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `Invoice-${trx.invoiceCode}.png`;
+      a.click();
+    };
+
+    // Background & card
+    ctx.fillStyle = '#f4f9ff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#042c60';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(32, 32, w - 64, h - 64, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Header text
+    ctx.fillStyle = '#042c60';
+    ctx.font = '800 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Santri Pedia', 136, 94);
+    ctx.fillStyle = '#47617f';
+    ctx.font = '500 15px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Bukti Pembayaran Resmi · santripedia.rabux.id', 136, 118);
+
+    // Invoice code & dates (right)
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#042c60';
+    ctx.font = '700 18px monospace';
+    ctx.fillText(trx.invoiceCode, w - 68, 90);
+    ctx.fillStyle = '#47617f';
+    ctx.font = '500 14px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`Terbit: ${formatIndonesianDate(trx.createdAt)}`, w - 68, 114);
+    if (trx.paidAt) {
+      ctx.fillText(`Lunas: ${formatIndonesianDate(trx.paidAt)}`, w - 68, 134);
+    }
+    ctx.textAlign = 'left';
+
+    // Dashed divider
+    ctx.strokeStyle = 'rgba(4, 44, 96, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(68, 158);
+    ctx.lineTo(w - 68, 158);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Meta box
+    ctx.fillStyle = '#edf5ff';
+    ctx.beginPath();
+    ctx.roundRect(68, 182, w - 136, 96, 12);
+    ctx.fill();
+
+    ctx.fillStyle = '#47617f';
+    ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+    ctx.fillText('DITAGIHKAN KEPADA', 90, 210);
+    ctx.fillText('METODE PEMBAYARAN', 470, 210);
+
+    ctx.fillStyle = '#042c60';
+    ctx.font = '700 16px system-ui, -apple-system, sans-serif';
+    ctx.fillText(buyer?.name ?? 'Peserta Santri Pedia', 90, 234);
+    ctx.fillText(`${trx.paymentMethod} (${trx.gatewayProvider})`, 470, 234);
+
+    ctx.fillStyle = '#47617f';
+    ctx.font = '500 14px system-ui, -apple-system, sans-serif';
+    ctx.fillText(buyer?.email ?? '-', 90, 256);
+    ctx.fillText(`Ref: ${trx.gatewayRef}`, 470, 256);
+
+    // Table header
+    ctx.fillStyle = '#47617f';
+    ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+    ctx.fillText('DESKRIPSI KELAS', 68, 322);
+    ctx.textAlign = 'right';
+    ctx.fillText('QTY', 580, 322);
+    ctx.fillText('HARGA', 710, 322);
+    ctx.fillText('SUBTOTAL', w - 68, 322);
+    ctx.textAlign = 'left';
+
+    ctx.strokeStyle = 'rgba(4, 44, 96, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(68, 336);
+    ctx.lineTo(w - 68, 336);
+    ctx.stroke();
+
+    // Table row
+    ctx.fillStyle = '#042c60';
+    ctx.font = '700 16px system-ui, -apple-system, sans-serif';
+    ctx.fillText(courseName(trx.courseId), 68, 372);
+    ctx.textAlign = 'right';
+    ctx.font = '500 15px system-ui, -apple-system, sans-serif';
+    ctx.fillText('1', 580, 372);
+    ctx.fillText(formatRupiah(trx.amount), 710, 372);
+    ctx.font = '700 16px system-ui, -apple-system, sans-serif';
+    ctx.fillText(formatRupiah(trx.amount), w - 68, 372);
+    ctx.textAlign = 'left';
+
+    ctx.beginPath();
+    ctx.moveTo(68, 400);
+    ctx.lineTo(w - 68, 400);
+    ctx.stroke();
+
+    // Status badge + Total
+    ctx.fillStyle = '#dff7ec';
+    ctx.beginPath();
+    ctx.roundRect(68, 432, 168, 36, 999);
+    ctx.fill();
+    ctx.fillStyle = '#0e603b';
+    ctx.font = '700 13px system-ui, -apple-system, sans-serif';
+    ctx.fillText('LUNAS (BERHASIL)', 88, 455);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#042c60';
+    ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`Total: ${formatRupiah(trx.amount)}`, w - 68, 458);
+
+    // Footer
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#47617f';
+    ctx.font = '500 13px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Dokumen ini dicetak dari Portal Peserta Santri Pedia sebagai bukti pembayaran yang sah.', w / 2, 540);
+
+    // Draw logo if loaded, then download
+    const logo = new Image();
+    logo.crossOrigin = 'anonymous';
+    logo.onload = () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(96, 100, 28, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(logo, 68, 72, 56, 56);
+      ctx.restore();
+      triggerDownload();
+    };
+    logo.onerror = triggerDownload;
+    logo.src = '/images/logo.png';
   };
 
   return (
@@ -429,27 +380,44 @@ export default function TransactionsView({
             className="w-full max-w-lg rounded-[20px] border-2 border-[#042c60] bg-white p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b-2 border-dashed border-[#042c60]/20 pb-4">
-              <div>
-                <h3 id="invoice-modal-title" className="text-lg font-extrabold text-[#042c60]">
-                  Santri Pedia
-                </h3>
-                <p className="text-xs font-medium text-[#47617f]">Bukti Pembayaran Resmi</p>
+            <div className="flex items-start justify-between gap-3 border-b-2 border-dashed border-[#042c60]/20 pb-4">
+              <div className="flex items-center gap-3">
+                <img src="/images/logo.png" alt="Logo Santri Pedia" className="h-10 w-10 rounded-full object-cover" width="40" height="40" />
+                <div>
+                  <h3 id="invoice-modal-title" className="text-lg font-extrabold text-[#042c60]">
+                    Santri Pedia
+                  </h3>
+                  <p className="text-xs font-medium text-[#47617f]">Bukti Pembayaran Resmi</p>
+                </div>
               </div>
               <div className="text-right">
-                <p className="font-mono text-xs font-bold text-[#042c60]">{invoiceTrx.invoiceNumber}</p>
-                <p className="text-xs text-[#47617f]">{formatIndonesianDate(invoiceTrx.createdAt)}</p>
+                <p className="font-mono text-xs font-bold text-[#042c60]">{invoiceTrx.invoiceCode}</p>
+                <p className="text-xs text-[#47617f]">Terbit: {formatIndonesianDate(invoiceTrx.createdAt)}</p>
+                {invoiceTrx.paidAt && (
+                  <p className="text-xs text-[#47617f]">Lunas: {formatIndonesianDate(invoiceTrx.paidAt)}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 rounded-[12px] bg-[#edf5ff] p-3.5 text-xs sm:grid-cols-2">
+              <div>
+                <p className="font-bold uppercase tracking-wider text-[#47617f]">Ditagihkan Kepada</p>
+                <p className="mt-0.5 font-bold text-[#042c60]">{buyer?.name ?? 'Peserta Santri Pedia'}</p>
+                <p className="text-[#47617f]">{buyer?.email ?? '-'}</p>
+              </div>
+              <div>
+                <p className="font-bold uppercase tracking-wider text-[#47617f]">Metode Pembayaran</p>
+                <p className="mt-0.5 font-bold text-[#042c60]">
+                  {invoiceTrx.paymentMethod} ({invoiceTrx.gatewayProvider})
+                </p>
+                <p className="font-mono text-[11px] text-[#47617f]">Ref: {invoiceTrx.gatewayRef}</p>
               </div>
             </div>
 
             <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-[#47617f]">Kelas</span>
+                <span className="text-[#47617f]">Kelas (1x)</span>
                 <span className="font-bold text-[#042c60]">{courseName(invoiceTrx.courseId)}</span>
-              </div>
-              <div className="flex justify-between gap-4">
-                <span className="text-[#47617f]">Metode</span>
-                <span className="font-semibold text-[#042c60]">{invoiceTrx.method}</span>
               </div>
               <div className="flex justify-between gap-4">
                 <span className="text-[#47617f]">Status</span>
