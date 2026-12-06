@@ -479,6 +479,10 @@ export function createCourse(input: CourseInput): PortalStoreState {
         section: v.section?.trim() ?? '',
         description: v.description?.trim() || '',
         section: v.section?.trim() || '',
+        isQuiz: Boolean(v.isQuiz),
+        shuffleQuestions: Boolean(v.shuffleQuestions),
+        shuffleOptions: Boolean(v.shuffleOptions),
+        quizQuestions: v.isQuiz ? (v.quizQuestions ?? []) : [],
         order: idx + 1,
       };
     });
@@ -525,6 +529,10 @@ export function updateCourse(courseId: string, input: CourseInput): PortalStoreS
         section: v.section?.trim() ?? '',
         description: v.description?.trim() || '',
         section: v.section?.trim() || '',
+        isQuiz: Boolean(v.isQuiz),
+        shuffleQuestions: Boolean(v.shuffleQuestions),
+        shuffleOptions: Boolean(v.shuffleOptions),
+        quizQuestions: v.isQuiz ? (v.quizQuestions ?? []) : [],
         order: idx + 1,
       };
     });

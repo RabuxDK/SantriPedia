@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { formatRupiah } from '../../../lib/certificate';
 import { isValidYouTubeUrl } from '../../../lib/youtube';
 import { hasPaidCourseAccess } from '../../../services/portalApi';
-import type { CourseFormat, CourseInput, CourseStatus, PortalCourse, PortalStoreState } from '../../../types/portal';
+import type { CourseFormat, CourseInput, CourseStatus, PortalCourse, PortalStoreState, QuizQuestion } from '../../../types/portal';
 import { PortalIcons } from '../PortalIcons';
 
 interface CourseManagerViewProps {
@@ -26,6 +26,10 @@ interface DraftVideoRow {
   durationLabel: string;
   description?: string;
   section?: string;
+  isQuiz?: boolean;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+  quizQuestions?: QuizQuestion[];
 }
 
 function emptyCourseDraft(): CourseInput {
@@ -56,7 +60,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [savedNotice, setSavedNotice] = useState(false);
-  const [introTitle, setIntroTitle] = useState('Introduction · Playlist Kelas');
+  const [introTitle, setIntroTitle] = useState('Introduction Â· Playlist Kelas');
   const [deletingCourse, setDeletingCourse] = useState<PortalCourse | null>(null);
 
   const [form, setForm] = useState<CourseInput>(emptyCourseDraft);
@@ -121,7 +125,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
   };
 
   const sortIndicator = (key: NonNullable<typeof sortKey>) =>
-    sortKey === key ? (sortDir === 'asc' ? ' â†‘' : ' â†“') : ' â†•';
+    sortKey === key ? (sortDir === 'asc' ? ' Ã¢â€ â€˜' : ' Ã¢â€ â€œ') : ' Ã¢â€ â€¢';
 
   const sorted = [...filtered].sort((a, b) => {
     if (!sortKey) return 0;
@@ -164,6 +168,10 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
         durationLabel: v.durationLabel,
         description: v.description ?? '',
         section: v.section ?? '',
+        isQuiz: Boolean(v.isQuiz),
+        shuffleQuestions: Boolean(v.shuffleQuestions),
+        shuffleOptions: Boolean(v.shuffleOptions),
+        quizQuestions: v.quizQuestions ? v.quizQuestions.map((q) => ({ ...q, options: [...q.options] })) : [],
       })),
     });
     setFormError(null);
@@ -271,7 +279,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
           <div className="flex items-center gap-2">
             {savedNotice && (
               <span className="rounded-full bg-[#dff7ec] px-3 py-1 text-xs font-bold text-[#0e603b]">
-                ✓ Perubahan tersimpan
+                âœ“ Perubahan tersimpan
               </span>
             )}
             <button
@@ -279,7 +287,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
               onClick={() => setSettingsModalOpen(true)}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#042c60] bg-white px-4 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
             >
-              <span>⚙ Pengaturan Kelas</span>
+              <span>âš™ Pengaturan Kelas</span>
             </button>
             <button
               type="submit"
@@ -303,7 +311,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                 <div className="overflow-hidden rounded-[18px] border border-[#042c60]/15 bg-[#042c60]">
                   {(() => {
                     const listMatch = form.youtubePlaylistUrl.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-                    const playlistEmbed = listMatch ? `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}` : '';
+                    const playlistEmbed = listMatch ? `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}&rel=0&modestbranding=1` : '';
                     return playlistEmbed ? (
                       <iframe
                         src={playlistEmbed}
@@ -322,7 +330,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
 
                 <div className="rounded-[18px] border border-[#042c60]/15 bg-white p-5">
                   <p className="text-xs font-bold uppercase tracking-wider text-[#47617f]">
-                    Introduction · Playlist Kelas
+                    Introduction Â· Playlist Kelas
                   </p>
                   <div className="mt-3 space-y-3">
                     <div>
@@ -334,7 +342,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                         type="text"
                         value={form.introTitle ?? ''}
                         onChange={(e) => setForm({ ...form, introTitle: e.target.value })}
-                        placeholder="Introduction · Playlist Kelas"
+                        placeholder="Introduction Â· Playlist Kelas"
                         className={inputCls}
                       />
                     </div>
@@ -371,11 +379,11 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
             ) : (() => {
               const currentVideo = form.videos[activeVideoIdx] ?? form.videos[0];
               const match = currentVideo?.youtubeUrl.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{6,})/);
-              const embedUrl = match ? `https://www.youtube.com/embed/${match[1]}` : '';
+              const embedUrl = match ? `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1` : '';
               return (
                 <>
-                  <div className="overflow-hidden rounded-[18px] border border-[#042c60]/15 bg-[#042c60]">
-                    {embedUrl ? (
+                  {embedUrl && (
+                    <div className="overflow-hidden rounded-[18px] border border-[#042c60]/15 bg-[#042c60]">
                       <iframe
                         src={embedUrl}
                         title={currentVideo?.title || 'Preview Video'}
@@ -383,12 +391,8 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                       />
-                    ) : (
-                      <div className="flex aspect-video items-center justify-center text-sm font-semibold text-white/80">
-                        Tempel link YouTube yang valid untuk melihat preview video
-                      </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {currentVideo && (
                     <div className="rounded-[18px] border border-[#042c60]/15 bg-white p-5">
@@ -435,12 +439,12 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#042c60]">Link YouTube Video</label>
+                          <label className="block text-xs font-bold text-[#042c60]">Link YouTube Video (Opsional)</label>
                           <input
                             type="url"
-                            required
                             value={currentVideo.youtubeUrl}
                             onChange={(e) => updateVideoRow(activeVideoIdx, { youtubeUrl: e.target.value })}
+                            placeholder="Kosongkan jika tanpa video"
                             className={inputCls}
                           />
                         </div>
@@ -454,6 +458,146 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                             className={inputCls}
                           />
                         </div>
+                      </div>
+
+                      <div className="mt-4 border-t border-[#042c60]/10 pt-4">
+                        <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-bold text-[#042c60]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(currentVideo.isQuiz)}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              updateVideoRow(activeVideoIdx, {
+                                isQuiz: checked,
+                                quizQuestions:
+                                  checked && (!currentVideo.quizQuestions || currentVideo.quizQuestions.length === 0)
+                                    ? [{ id: `q-${Date.now()}`, question: '', options: ['', '', '', ''], correctIndex: 0 }]
+                                    : currentVideo.quizQuestions,
+                              });
+                            }}
+                            className="h-4 w-4 rounded border-[#042c60] accent-[#042c60]"
+                          />
+                          <span>Materi ini berupa Kuis (Pilihan Ganda / PG)</span>
+                        </label>
+
+                        {currentVideo.isQuiz && (
+                          <div className="mt-4 space-y-3">
+                            <div className="flex flex-wrap gap-4 rounded-[10px] bg-[#edf5ff]/70 px-3 py-2 text-xs font-bold text-[#042c60]">
+                              <label className="inline-flex cursor-pointer items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(currentVideo.shuffleQuestions)}
+                                  onChange={(e) => updateVideoRow(activeVideoIdx, { shuffleQuestions: e.target.checked })}
+                                  className="h-3.5 w-3.5 accent-[#042c60]"
+                                />
+                                <span>Acak Nomor Soal</span>
+                              </label>
+                              <label className="inline-flex cursor-pointer items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(currentVideo.shuffleOptions)}
+                                  onChange={(e) => updateVideoRow(activeVideoIdx, { shuffleOptions: e.target.checked })}
+                                  className="h-3.5 w-3.5 accent-[#042c60]"
+                                />
+                                <span>Acak Jawaban (A–D)</span>
+                              </label>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs font-bold uppercase tracking-wider text-[#47617f]">
+                                Daftar Soal PG ({currentVideo.quizQuestions?.length ?? 0})
+                              </p>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60]/25 bg-[#edf5ff] px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#d3e7fb]"
+                                >
+                                  Download Template
+                                </button>
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60]/25 bg-[#edf5ff] px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#d3e7fb]"
+                                >
+                                  Import XLSX
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateVideoRow(activeVideoIdx, {
+                                      quizQuestions: [
+                                        ...(currentVideo.quizQuestions ?? []),
+                                        { id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, question: '', options: ['', '', '', ''], correctIndex: 0 },
+                                      ],
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60] bg-white px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#edf5ff]"
+                                >
+                                  + Tambah Soal
+                                </button>
+                              </div>
+                            </div>
+
+                            {(currentVideo.quizQuestions ?? []).map((q, qIdx) => (
+                              <div key={q.id} className="space-y-2.5 rounded-[12px] border border-[#042c60]/15 bg-[#fbfdff] p-3.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-[#042c60]">Soal {qIdx + 1}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateVideoRow(activeVideoIdx, {
+                                        quizQuestions: (currentVideo.quizQuestions ?? []).filter((_, i) => i !== qIdx),
+                                      })
+                                    }
+                                    className="text-[11px] font-bold text-[#991b1b] hover:underline"
+                                  >
+                                    Hapus Soal
+                                  </button>
+                                </div>
+                                <input
+                                  type="text"
+                                  value={q.question}
+                                  onChange={(e) => {
+                                    const next = [...(currentVideo.quizQuestions ?? [])];
+                                    next[qIdx] = { ...q, question: e.target.value };
+                                    updateVideoRow(activeVideoIdx, { quizQuestions: next });
+                                  }}
+                                  placeholder="Tulis pertanyaan di sini..."
+                                  className={inputCls}
+                                />
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                  {q.options.map((opt, optIdx) => (
+                                    <div key={optIdx} className="flex items-center gap-2">
+                                      <input
+                                        type="radio"
+                                        name={`correct-${q.id}`}
+                                        checked={q.correctIndex === optIdx}
+                                        onChange={() => {
+                                          const next = [...(currentVideo.quizQuestions ?? [])];
+                                          next[qIdx] = { ...q, correctIndex: optIdx };
+                                          updateVideoRow(activeVideoIdx, { quizQuestions: next });
+                                        }}
+                                        aria-label={`Jadikan pilihan ${String.fromCharCode(65 + optIdx)} jawaban benar`}
+                                        className="h-4 w-4 shrink-0 accent-[#042c60]"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={opt}
+                                        onChange={(e) => {
+                                          const next = [...(currentVideo.quizQuestions ?? [])];
+                                          const nextOpts = [...q.options];
+                                          nextOpts[optIdx] = e.target.value;
+                                          next[qIdx] = { ...q, options: nextOpts };
+                                          updateVideoRow(activeVideoIdx, { quizQuestions: next });
+                                        }}
+                                        placeholder={`Pilihan ${String.fromCharCode(65 + optIdx)}`}
+                                        className="w-full rounded-[10px] border border-[#647c99]/60 bg-white px-3 py-1.5 text-xs font-medium text-[#042c60] focus:border-[#042c60] focus:outline-none"
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
@@ -508,7 +652,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold text-[#042c60]">{form.introTitle?.trim() || 'Introduction · Playlist Kelas'}</p>
+                    <p className="truncate text-xs font-extrabold text-[#042c60]">{form.introTitle?.trim() || 'Introduction Â· Playlist Kelas'}</p>
                     <p className="mt-0.5 text-[11px] text-[#47617f]">Perkenalan kelas &amp; akses playlist</p>
                   </div>
                 </button>
@@ -529,7 +673,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                           className="flex w-full items-center justify-between rounded-[10px] bg-[#edf5ff] px-3 py-2 text-left text-xs font-extrabold text-[#042c60] transition hover:bg-[#d3e7fb]"
                         >
                           <span>{currSection}</span>
-                          <span className="text-[11px]">{isCollapsed ? '▸' : '▾'}</span>
+                          <span className="text-[11px]">{isCollapsed ? 'â–¸' : 'â–¾'}</span>
                         </button>
                       )}
                       {!isCollapsed && (
@@ -547,7 +691,14 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                       <p className="truncate text-xs font-bold text-[#042c60]">
                         {idx + 1}. {row.title || 'Video tanpa judul'}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#47617f]">{row.durationLabel}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-[#47617f]">
+                        <span>{row.durationLabel}</span>
+                        {row.isQuiz && (
+                          <span className="rounded bg-[#fff3b0] px-1.5 py-0.5 font-sans text-[10px] font-bold text-[#042c60]">
+                            Kuis
+                          </span>
+                        )}
+                      </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
@@ -557,7 +708,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                         aria-label={`Geser video ${idx + 1} ke atas`}
                         className="inline-flex h-8 w-7 items-center justify-center rounded-[8px] border border-[#042c60]/20 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff] disabled:opacity-30"
                       >
-                        ↑
+                        â†‘
                       </button>
                       <button
                         type="button"
@@ -566,7 +717,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                         aria-label={`Geser video ${idx + 1} ke bawah`}
                         className="inline-flex h-8 w-7 items-center justify-center rounded-[8px] border border-[#042c60]/20 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff] disabled:opacity-30"
                       >
-                        ↓
+                        â†“
                       </button>
                       <button
                         type="button"
@@ -776,7 +927,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                     kelas{sortIndicator('title')}
                   </button>
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">format Â· tingkat</th>
+                <th scope="col" className="px-4 py-3 font-medium">format Ã‚Â· tingkat</th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">
                   <button type="button" onClick={() => toggleSort('price')} className="hover:underline">
                     harga{sortIndicator('price')}
@@ -821,6 +972,7 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                         <p className="font-bold text-[#042c60]">{course.title}</p>
                         <p className="text-xs font-medium text-[#47617f]">{course.category}</p>
                       </div>
+
                     </div>
                   </td>
                   <td className="px-4 py-3 text-xs font-medium text-[#47617f]">
@@ -1132,6 +1284,146 @@ export default function CourseManagerView({ state, onCreate, onUpdate, onDelete 
                         >
                           {PortalIcons.trash({ className: 'h-4 w-4' })}
                         </button>
+                      </div>
+
+                      <div className="mt-4 border-t border-[#042c60]/10 pt-4">
+                        <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-bold text-[#042c60]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(currentVideo.isQuiz)}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              updateVideoRow(activeVideoIdx, {
+                                isQuiz: checked,
+                                quizQuestions:
+                                  checked && (!currentVideo.quizQuestions || currentVideo.quizQuestions.length === 0)
+                                    ? [{ id: `q-${Date.now()}`, question: '', options: ['', '', '', ''], correctIndex: 0 }]
+                                    : currentVideo.quizQuestions,
+                              });
+                            }}
+                            className="h-4 w-4 rounded border-[#042c60] accent-[#042c60]"
+                          />
+                          <span>Materi ini berupa Kuis (Pilihan Ganda / PG)</span>
+                        </label>
+
+                        {currentVideo.isQuiz && (
+                          <div className="mt-4 space-y-3">
+                            <div className="flex flex-wrap gap-4 rounded-[10px] bg-[#edf5ff]/70 px-3 py-2 text-xs font-bold text-[#042c60]">
+                              <label className="inline-flex cursor-pointer items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(currentVideo.shuffleQuestions)}
+                                  onChange={(e) => updateVideoRow(activeVideoIdx, { shuffleQuestions: e.target.checked })}
+                                  className="h-3.5 w-3.5 accent-[#042c60]"
+                                />
+                                <span>Acak Nomor Soal</span>
+                              </label>
+                              <label className="inline-flex cursor-pointer items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(currentVideo.shuffleOptions)}
+                                  onChange={(e) => updateVideoRow(activeVideoIdx, { shuffleOptions: e.target.checked })}
+                                  className="h-3.5 w-3.5 accent-[#042c60]"
+                                />
+                                <span>Acak Jawaban (A–D)</span>
+                              </label>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs font-bold uppercase tracking-wider text-[#47617f]">
+                                Daftar Soal PG ({currentVideo.quizQuestions?.length ?? 0})
+                              </p>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60]/25 bg-[#edf5ff] px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#d3e7fb]"
+                                >
+                                  Download Template
+                                </button>
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60]/25 bg-[#edf5ff] px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#d3e7fb]"
+                                >
+                                  Import XLSX
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateVideoRow(activeVideoIdx, {
+                                      quizQuestions: [
+                                        ...(currentVideo.quizQuestions ?? []),
+                                        { id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, question: '', options: ['', '', '', ''], correctIndex: 0 },
+                                      ],
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#042c60] bg-white px-3 py-1 text-[11px] font-bold text-[#042c60] hover:bg-[#edf5ff]"
+                                >
+                                  + Tambah Soal
+                                </button>
+                              </div>
+                            </div>
+
+                            {(currentVideo.quizQuestions ?? []).map((q, qIdx) => (
+                              <div key={q.id} className="space-y-2.5 rounded-[12px] border border-[#042c60]/15 bg-[#fbfdff] p-3.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-[#042c60]">Soal {qIdx + 1}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateVideoRow(activeVideoIdx, {
+                                        quizQuestions: (currentVideo.quizQuestions ?? []).filter((_, i) => i !== qIdx),
+                                      })
+                                    }
+                                    className="text-[11px] font-bold text-[#991b1b] hover:underline"
+                                  >
+                                    Hapus Soal
+                                  </button>
+                                </div>
+                                <input
+                                  type="text"
+                                  value={q.question}
+                                  onChange={(e) => {
+                                    const next = [...(currentVideo.quizQuestions ?? [])];
+                                    next[qIdx] = { ...q, question: e.target.value };
+                                    updateVideoRow(activeVideoIdx, { quizQuestions: next });
+                                  }}
+                                  placeholder="Tulis pertanyaan di sini..."
+                                  className={inputCls}
+                                />
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                  {q.options.map((opt, optIdx) => (
+                                    <div key={optIdx} className="flex items-center gap-2">
+                                      <input
+                                        type="radio"
+                                        name={`correct-${q.id}`}
+                                        checked={q.correctIndex === optIdx}
+                                        onChange={() => {
+                                          const next = [...(currentVideo.quizQuestions ?? [])];
+                                          next[qIdx] = { ...q, correctIndex: optIdx };
+                                          updateVideoRow(activeVideoIdx, { quizQuestions: next });
+                                        }}
+                                        aria-label={`Jadikan pilihan ${String.fromCharCode(65 + optIdx)} jawaban benar`}
+                                        className="h-4 w-4 shrink-0 accent-[#042c60]"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={opt}
+                                        onChange={(e) => {
+                                          const next = [...(currentVideo.quizQuestions ?? [])];
+                                          const nextOpts = [...q.options];
+                                          nextOpts[optIdx] = e.target.value;
+                                          next[qIdx] = { ...q, options: nextOpts };
+                                          updateVideoRow(activeVideoIdx, { quizQuestions: next });
+                                        }}
+                                        placeholder={`Pilihan ${String.fromCharCode(65 + optIdx)}`}
+                                        className="w-full rounded-[10px] border border-[#647c99]/60 bg-white px-3 py-1.5 text-xs font-medium text-[#042c60] focus:border-[#042c60] focus:outline-none"
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

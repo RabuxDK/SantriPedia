@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatRupiah } from '../../../lib/certificate';
 import { getCourseProgress, hasPaidCourseAccess } from '../../../services/portalApi';
 import type { IssuedCertificate, PortalCourse, PortalStoreState } from '../../../types/portal';
@@ -30,6 +30,8 @@ export default function CoursePlayerView({
   const certificate = state.certificates.find((c) => c.userId === userId && c.courseId === course.id);
 
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [activeVideoId, setActiveVideoId] = useState<string>(() => {
     if (enrollment?.lastWatchedVideoId && course.videos.some((v) => v.id === enrollment.lastWatchedVideoId)) {
       return enrollment.lastWatchedVideoId;
@@ -39,6 +41,8 @@ export default function CoursePlayerView({
   });
 
   useEffect(() => {
+    setQuizAnswers({});
+    setQuizSubmitted(false);
     if (activeVideoId === '__intro__') return;
     if (!course.videos.some((v) => v.id === activeVideoId)) {
       setActiveVideoId(course.videos[0]?.id ?? '');
@@ -186,14 +190,16 @@ export default function CoursePlayerView({
             </>
           ) : (
             <>
-              <YouTubeLessonPlayer
-                video={activeVideo}
-                playlistUrl={course.youtubePlaylistUrl}
-                isWatched={activeWatched}
-                onToggleWatched={(force) => {
-                  if (activeVideo) onToggleWatched(course.id, activeVideo.id, force);
-                }}
-              />
+              {(activeVideo?.youtubeId || activeVideo?.youtubeUrl) && (
+                <YouTubeLessonPlayer
+                  video={activeVideo}
+                  playlistUrl={course.youtubePlaylistUrl}
+                  isWatched={activeWatched}
+                  onToggleWatched={(force) => {
+                    if (activeVideo) onToggleWatched(course.id, activeVideo.id, force);
+                  }}
+                />
+              )}
 
               <div className="rounded-[20px] border border-[#042c60]/12 bg-white p-5">
                 <h3 className="text-base font-bold text-[#042c60]">
@@ -203,6 +209,113 @@ export default function CoursePlayerView({
                   {activeVideo?.description || course.description}
                 </p>
               </div>
+
+              {activeVideo?.isQuiz && (activeVideo.quizQuestions?.length ?? 0) > 0 && (() => {
+                const preparedQuestions = (() => {
+                  let qs = (activeVideo.quizQuestions ?? []).map((q) => ({ ...q, options: [...q.options] }));
+                  if (activeVideo.shuffleQuestions) {
+                    qs = [...qs].sort(() => Math.random() - 0.5);
+                  }
+                  if (activeVideo.shuffleOptions) {
+                    qs = qs.map((q) => {
+                      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+                      indexed.sort(() => Math.random() - 0.5);
+                      return {
+                        ...q,
+                        options: indexed.map((item) => item.text),
+                        correctIndex: indexed.findIndex((item) => item.isCorrect),
+                      };
+                    });
+                  }
+                  return qs;
+                })();
+                return (
+                <div className="rounded-[20px] border-2 border-[#042c60] bg-white p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#042c60]/15 pb-3">
+                    <div>
+                      <span className="inline-block rounded-full bg-[#fff3b0] px-2.5 py-0.5 text-[11px] font-bold text-[#042c60]">
+                        Kuis Pilihan Ganda
+                      </span>
+                      <h3 className="mt-1 text-base font-bold text-[#042c60]">{activeVideo.title}</h3>
+                    </div>
+                    {quizSubmitted && (
+                      <span className="rounded-full bg-[#dff7ec] px-3 py-1 text-xs font-bold text-[#0e603b]">
+                        Skor:{' '}
+                        {
+                          preparedQuestions.filter((q) => quizAnswers[q.id] === q.correctIndex)
+                            .length
+                        }
+                        /{preparedQuestions.length} Benar
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-4 space-y-4">
+                    {preparedQuestions.map((q, qIdx) => {
+                      const selected = quizAnswers[q.id];
+                      return (
+                        <div key={q.id} className="rounded-[14px] border border-[#042c60]/12 bg-[#fbfdff] p-4">
+                          <p className="text-sm font-bold text-[#042c60]">
+                            {qIdx + 1}. {q.question}
+                          </p>
+                          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                            {q.options.map((opt, optIdx) => {
+                              const isSelected = selected === optIdx;
+                              const isCorrect = q.correctIndex === optIdx;
+                              let cls = 'border-[#042c60]/15 bg-white text-[#042c60] hover:bg-[#edf5ff]';
+                              if (quizSubmitted) {
+                                if (isCorrect) cls = 'border-[#0e603b] bg-[#dff7ec] text-[#0e603b]';
+                                else if (isSelected && !isCorrect) cls = 'border-[#991b1b] bg-[#fee2e2] text-[#991b1b]';
+                              } else if (isSelected) {
+                                cls = 'border-[#042c60] bg-[#edf5ff] text-[#042c60]';
+                              }
+                              return (
+                                <button
+                                  key={optIdx}
+                                  type="button"
+                                  disabled={quizSubmitted}
+                                  onClick={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+                                  className={`flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-xs font-semibold transition ${cls}`}
+                                >
+                                  <span className="font-mono font-bold">{String.fromCharCode(65 + optIdx)}.</span>
+                                  <span>{opt}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+                    {quizSubmitted ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuizAnswers({});
+                          setQuizSubmitted(false);
+                        }}
+                        className="inline-flex min-h-[42px] items-center rounded-full border border-[#042c60] bg-white px-5 text-xs font-bold text-[#042c60] hover:bg-[#edf5ff]"
+                      >
+                        Ulangi Kuis
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuizSubmitted(true);
+                          if (activeVideo) onToggleWatched(course.id, activeVideo.id, true);
+                        }}
+                        className="inline-flex min-h-[42px] items-center rounded-full bg-[#042c60] px-5 text-xs font-bold text-[#ffd83d] hover:bg-[#032244]"
+                      >
+                        Periksa Jawaban
+                      </button>
+                    )}
+                  </div>
+                </div>
+                );
+              })()}
             </>
           )}
         </div>

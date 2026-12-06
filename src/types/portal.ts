@@ -42,6 +42,13 @@ export interface PortalUser {
   createdAt: string;
 }
 
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+}
+
 export interface CourseVideo {
   id: string;
   title: string;
@@ -50,6 +57,10 @@ export interface CourseVideo {
   durationLabel: string;
   description?: string;
   section?: string;
+  isQuiz?: boolean;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+  quizQuestions?: QuizQuestion[];
   order: number;
 }
 
@@ -154,6 +165,8 @@ export interface CourseInput {
     durationLabel: string;
     description?: string;
     section?: string;
+    isQuiz?: boolean;
+    quizQuestions?: QuizQuestion[];
   }>;
 }
 
